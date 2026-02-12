@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardioMetabolic Intelligence Platform</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ===== Top Bar ===== -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="topbar-logo">CardioMetabolic</span>
+    <span class="topbar-product">Intelligence</span>
+  </div>
+  <div class="topbar-right">
+    <a href="#" class="topbar-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5"/></svg>
+      Support
+    </a>
+    <a href="#" class="topbar-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+    </a>
+    <div class="topbar-user">
+      <div class="topbar-avatar">DH</div>
+      Daniel H.
+    </div>
+  </div>
+</header>
+
+<!-- ===== Sidebar ===== -->
+<nav class="sidebar">
+  <a href="index.html" class="sidebar-icon active" title="Home">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  </a>
+  <a href="dashboard.html" class="sidebar-icon" title="Population Dashboard">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+  </a>
+  <a href="insights.html" class="sidebar-icon" title="Population Insights">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+  </a>
+  <a href="care-team.html" class="sidebar-icon" title="Care Team Console">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+  </a>
+  <div class="sidebar-divider"></div>
+  <a href="simulator.html" class="sidebar-icon" title="ROI Simulator">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852 1.003 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.402-1.51 1z"/></svg>
+  </a>
+</nav>
+
+<!-- ===== Main Content ===== -->
+<div class="main-content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-pattern"></div>
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        AI-Powered Platform
+      </div>
+      <h1>Population health intelligence.<br><span>Outcomes that transform.</span></h1>
+      <p class="hero-sub">Real-time risk stratification, care gap detection, and cost optimization for self-insured employer cardiometabolic populations.</p>
+
+      <div class="ai-search-bar">
+        <svg class="sparkle-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        <input type="text" placeholder="Ask AI: e.g. 'Which counties have worst BP control?'" id="hero-search">
+        <button class="mic-btn" title="Voice input">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="send-btn" title="Send" onclick="handleHeroSend()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+      <p class="powered-by">Powered by <strong>CardioMetabolic.AI</strong></p>
+    </div>
+  </section>
+
+  <!-- Application Cards -->
+  <div class="hero-inner">
+    <div class="section-header">
+      <h2>
+        <svg class="sparkle" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        AI Powered Applications
+      </h2>
+      <a href="#" class="view-all-link">View all <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></a>
+    </div>
+
+    <div class="app-grid">
+      <!-- Card 1: Population Dashboard -->
+      <a href="dashboard.html" class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#E8EEFF 0%,#D4E4FC 40%,#F0EAFF 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="45" ry="5" fill="#C7D7F5" opacity="0.4"/>
+            <circle cx="48" cy="42" r="10" fill="#A7BFF5"/><circle cx="48" cy="34" r="6" fill="#F5D6C8"/>
+            <rect x="43" y="46" width="10" height="16" rx="4" fill="#7EA6F0"/>
+            <circle cx="112" cy="42" r="10" fill="#C5B3F2"/><circle cx="112" cy="34" r="6" fill="#F0D5C0"/>
+            <rect x="107" y="46" width="10" height="16" rx="4" fill="#A68BE8"/>
+            <circle cx="80" cy="32" r="8" fill="#B7E1D0"/><circle cx="80" cy="26" r="5" fill="#F5D6C8"/>
+            <rect x="76" y="36" width="8" height="14" rx="3" fill="#82CCB0"/>
+            <circle cx="132" cy="18" r="3" fill="#FFB89A" opacity="0.8"/>
+            <path d="M25 16l2 3 3 2-3 2-2 3-2-3-3-2 3-2z" fill="#FFD0B5" opacity="0.7"/>
+          </svg>
+        </div>
+        <h3>Population Dashboard</h3>
+        <p>Real-time cardiometabolic burden overview, cost drivers, and county-level insights</p>
+      </a>
+
+      <!-- Card 2: Population Insights -->
+      <a href="insights.html" class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#F3EEFF 0%,#E8DEFF 40%,#FFF0F5 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="40" ry="4" fill="#D8CCF5" opacity="0.35"/>
+            <rect x="30" y="20" width="100" height="60" rx="8" fill="white" stroke="#D0B8F0" stroke-width="1.5"/>
+            <polyline points="42,60 58,45 72,52 88,35 102,42 118,28" fill="none" stroke="#9B7BF7" stroke-width="2.5" stroke-linecap="round"/>
+            <polyline points="42,65 58,55 72,58 88,48 102,52 118,40" fill="none" stroke="#5B7CF7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3"/>
+            <circle cx="88" cy="35" r="4" fill="#9B7BF7"/><circle cx="118" cy="28" r="4" fill="#9B7BF7"/>
+            <path d="M135 14l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#D0B8F0" opacity="0.5"/>
+          </svg>
+        </div>
+        <h3>AI Insights & Segmentation</h3>
+        <p>AI-driven cohort discovery, trend detection, and intervention pathway analysis</p>
+      </a>
+
+      <!-- Card 3: Care Team Console -->
+      <a href="care-team.html" class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#E6F7F0 0%,#D1F0E4 40%,#FFF5EB 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="42" ry="4" fill="#B7E1D0" opacity="0.3"/>
+            <rect x="40" y="14" width="52" height="66" rx="5" fill="white" stroke="#A5D8C0" stroke-width="1.5"/>
+            <rect x="48" y="22" width="28" height="4" rx="2" fill="#C8EAD8"/>
+            <rect x="48" y="30" width="36" height="3" rx="1.5" fill="#E0F2EA"/>
+            <rect x="48" y="36" width="36" height="3" rx="1.5" fill="#E0F2EA"/>
+            <rect x="48" y="46" width="10" height="10" rx="2" fill="#B5F0D0" stroke="#5DAF8F" stroke-width="1"/>
+            <path d="M50 51l2 2 4-4" stroke="#22A06B" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="62" y="47" width="24" height="3" rx="1.5" fill="#D0E8DC"/>
+            <rect x="48" y="60" width="10" height="10" rx="2" fill="#B5F0D0" stroke="#5DAF8F" stroke-width="1"/>
+            <path d="M50 65l2 2 4-4" stroke="#22A06B" stroke-width="1.2" stroke-linecap="round"/>
+            <rect x="62" y="61" width="20" height="3" rx="1.5" fill="#D0E8DC"/>
+            <rect x="100" y="24" width="28" height="38" rx="4" fill="#FFF0E0" stroke="#FFD5B5" stroke-width="1"/>
+            <rect x="106" y="32" width="16" height="2.5" rx="1" fill="#FFD5B5"/>
+            <rect x="106" y="38" width="12" height="2.5" rx="1" fill="#FFE8D5"/>
+            <path d="M126 14l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFC48A" opacity="0.7"/>
+          </svg>
+        </div>
+        <h3>Care Team Console</h3>
+        <p>Priority worklists, member 360 views, outreach tracking, and next-best-actions</p>
+      </a>
+
+      <!-- Card 4: ROI Simulator -->
+      <a href="simulator.html" class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#FFF0E8 0%,#FFE4D5 40%,#FEF0F5 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="42" ry="4" fill="#F5C8B0" opacity="0.3"/>
+            <rect x="28" y="20" width="60" height="56" rx="6" fill="white" stroke="#F5B89A" stroke-width="1.5"/>
+            <rect x="36" y="30" width="44" height="6" rx="3" fill="#FFE8D5"/>
+            <rect x="36" y="30" width="28" height="6" rx="3" fill="#F5A623"/>
+            <rect x="36" y="42" width="44" height="6" rx="3" fill="#E8EEFF"/>
+            <rect x="36" y="42" width="34" height="6" rx="3" fill="#5B7CF7"/>
+            <rect x="36" y="54" width="44" height="6" rx="3" fill="#F0EBFF"/>
+            <rect x="36" y="54" width="20" height="6" rx="3" fill="#9B7BF7"/>
+            <circle cx="116" cy="48" r="24" fill="none" stroke="#F5A623" stroke-width="3"/>
+            <circle cx="116" cy="48" r="24" fill="none" stroke="#3EBD8C" stroke-width="3" stroke-dasharray="80 72" stroke-dashoffset="-18"/>
+            <text x="108" y="52" font-family="Plus Jakarta Sans" font-size="12" fill="#1A1D2B" font-weight="700">ROI</text>
+            <circle cx="140" cy="16" r="3" fill="#FFC9D6" opacity="0.6"/>
+          </svg>
+        </div>
+        <h3>ROI Simulator</h3>
+        <p>Transparent cost-savings models with scenario planning and confidence intervals</p>
+      </a>
+
+      <!-- Card 5: Quality Optimization -->
+      <div class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#FFE8EC 0%,#FFD5DD 40%,#FFF0E8 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="40" ry="4" fill="#F5B0B8" opacity="0.25"/>
+            <rect x="44" y="16" width="42" height="64" rx="7" fill="white" stroke="#F5B0C0" stroke-width="1.5"/>
+            <rect x="50" y="24" width="30" height="44" rx="3" fill="#FFF0F3"/>
+            <circle cx="65" cy="44" r="14" fill="none" stroke="#F5A0B0" stroke-width="1.5"/>
+            <circle cx="65" cy="44" r="8" fill="none" stroke="#FFC0CC" stroke-width="1.5"/>
+            <circle cx="65" cy="44" r="2.5" fill="#F57088"/>
+            <circle cx="108" cy="38" r="14" fill="none" stroke="#D0B0E8" stroke-width="2"/>
+            <circle cx="108" cy="38" r="8" fill="#F3EEFF" opacity="0.6"/>
+            <text x="102" y="42" font-family="Inter" font-size="9" fill="#9060D0" font-weight="700">A+</text>
+            <line x1="118" y1="48" x2="128" y2="58" stroke="#D0B0E8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Quality Optimization</h3>
+        <p>Drive quality outcomes and address gaps in care across populations</p>
+      </div>
+
+      <!-- Card 6: Medication Management -->
+      <div class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#E6FFF0 0%,#D0F5E0 40%,#FFFAE8 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="40" ry="4" fill="#A0D8B8" opacity="0.25"/>
+            <rect x="50" y="24" width="30" height="50" rx="5" fill="white" stroke="#A5D8C0" stroke-width="1.5"/>
+            <rect x="50" y="24" width="30" height="14" rx="5" fill="#B5F0D0"/>
+            <text x="58" y="35" font-family="Inter" font-size="7" fill="#22A06B" font-weight="600">Rx</text>
+            <rect x="56" y="44" width="18" height="2" rx="1" fill="#D0E8DC"/>
+            <rect x="56" y="50" width="14" height="2" rx="1" fill="#D0E8DC"/>
+            <rect x="90" y="36" width="10" height="24" rx="5" fill="#F5A0B0" transform="rotate(-20 95 48)"/>
+            <circle cx="118" cy="62" r="8" fill="#B5E0F5"/>
+            <line x1="114" y1="62" x2="122" y2="62" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="130" cy="22" r="3" fill="#FFC9D6" opacity="0.6"/>
+          </svg>
+        </div>
+        <h3>Medication Management</h3>
+        <p>Expand medication adherence monitoring and support affordability programs</p>
+      </div>
+
+      <!-- Card 7: Network Optimization -->
+      <div class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#FFF8E0 0%,#FFF0C0 40%,#F0FAFF 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="40" ry="4" fill="#F5E0A0" opacity="0.25"/>
+            <circle cx="80" cy="44" r="20" fill="#FFF3C0" stroke="#F5D060" stroke-width="1.5"/>
+            <path d="M72 44 Q76 36 80 44 Q84 52 88 44" stroke="#E8B830" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="80" y1="12" x2="80" y2="20" stroke="#FFE060" stroke-width="2" stroke-linecap="round"/>
+            <line x1="56" y1="30" x2="62" y2="34" stroke="#FFE060" stroke-width="2" stroke-linecap="round"/>
+            <line x1="104" y1="30" x2="98" y2="34" stroke="#FFE060" stroke-width="2" stroke-linecap="round"/>
+            <rect x="68" y="66" width="24" height="4" rx="2" fill="#F5D060"/>
+            <rect x="70" y="70" width="20" height="3" rx="1.5" fill="#E8C840"/>
+          </svg>
+        </div>
+        <h3>Network Optimization</h3>
+        <p>Engage providers to support population health outcomes and value-based contracts</p>
+      </div>
+
+      <!-- Card 8: Financial Performance -->
+      <a href="dashboard.html" class="app-card">
+        <div class="app-card-illustration" style="background:linear-gradient(160deg,#F5EEFF 0%,#EAE0FF 40%,#FFF0F8 100%);">
+          <svg width="160" height="100" viewBox="0 0 160 100" fill="none">
+            <ellipse cx="80" cy="90" rx="40" ry="4" fill="#C8B0E8" opacity="0.25"/>
+            <ellipse cx="68" cy="62" rx="18" ry="6" fill="#A0D8B8"/>
+            <rect x="50" y="56" width="36" height="6" fill="#A0D8B8"/>
+            <ellipse cx="68" cy="56" rx="18" ry="6" fill="#C0ECD0"/>
+            <ellipse cx="96" cy="54" rx="18" ry="6" fill="#F5D060"/>
+            <rect x="78" y="48" width="36" height="6" fill="#F5D060"/>
+            <ellipse cx="96" cy="48" rx="18" ry="6" fill="#FFE888"/>
+            <rect x="78" y="42" width="36" height="6" fill="#FFE888"/>
+            <ellipse cx="96" cy="42" rx="18" ry="6" fill="#FFF3B0"/>
+            <text x="91" y="46" font-family="Plus Jakarta Sans" font-size="10" fill="#C09820" font-weight="800">$</text>
+            <path d="M58 18 L58 36" stroke="#5DAF8F" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M52 24 L58 18 L64 24" stroke="#5DAF8F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Financial Performance</h3>
+        <p>Actionable cost insights, opportunity identification, and savings projections</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="insights.html">Insights</a>
+      <a href="care-team.html">Care Team</a>
+      <a href="simulator.html">Simulator</a>
+    </div>
+    <p class="footer-text">AI-Powered Cardiometabolic Population Health Platform &middot; Demo Environment</p>
+  </footer>
+</div>
+
+<!-- ===== Chat FAB + Panel ===== -->
+<button class="chat-fab" onclick="toggleChat()" id="chat-fab" title="AI Copilot">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-panel-header">
+    <div class="title">
+      <div class="ai-badge">AI</div>
+      <div>
+        <h4>Insights Copilot</h4>
+        <div class="context">Context: Home Dashboard</div>
+      </div>
+    </div>
+    <button class="chat-panel-close" onclick="toggleChat()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="welcome">
+      <div class="welcome-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <p>What would you like to explore?</p>
+      <div class="ai-category">📊 Population Analysis</div>
+      <button class="suggestion-btn" onclick="simulateChat('Show me the top 3 cost drivers in my population')">Show me the top 3 cost drivers in my population</button>
+      <button class="suggestion-btn" onclick="simulateChat('Which cohort has the highest avoidable ED rate?')">Which cohort has the highest avoidable ED rate?</button>
+      <div class="ai-category">🔍 Drill-Down Insights</div>
+      <button class="suggestion-btn" onclick="simulateChat('Compare BP control rates across counties')">Compare BP control rates across counties</button>
+      <button class="suggestion-btn" onclick="simulateChat('Why did diabetes PMPM spike in Q3?')">Why did diabetes PMPM spike in Q3?</button>
+      <div class="ai-category">💡 Recommendations</div>
+      <button class="suggestion-btn" onclick="simulateChat('What interventions have the best ROI for rising-risk members?')">What interventions have the best ROI for rising-risk?</button>
+      <button class="suggestion-btn" onclick="simulateChat('Generate an executive brief for this quarter')">Generate an executive brief for this quarter</button>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" placeholder="Ask about your population..." id="chat-input" onkeydown="if(event.key==='Enter')simulateChat(this.value)">
+    <button class="send" onclick="simulateChat(document.getElementById('chat-input').value)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// AI Chat responses with drill-down
+const aiResponses = {
+  'default': {
+    text: `<strong>Analysis Complete:</strong><br><br>Based on your population of 14,832 members, I've identified <strong>$2.4M</strong> in total projected savings across 5 intervention categories.<br><br><strong>Top opportunities:</strong><br>1. BP Control Improvement — 4,218 eligible, $860K potential<br>2. DPP Enrollment Scale-up — 2,840 eligible, $620K potential<br>3. A1c Screening Compliance — 3,420 eligible, $380K potential`,
+    drilldowns: [
+      {label: 'Drill into BP Control →', query: 'Show BP control details by county'},
+      {label: 'View DPP candidates →', query: 'List members eligible for DPP enrollment'},
+      {label: 'Open ROI Simulator →', query: 'Simulate BP + DPP combined scenario'}
+    ]
+  },
+  'bp': {
+    text: `<strong>BP Control Deep Dive:</strong><br><br>Current population BP control rate: <strong>52%</strong> (target: 70%)<br><br><strong>Worst counties:</strong><br>• Lee County — 28% controlled (182 members)<br>• Phillips County — 31% controlled (245 members)<br>• Desha County — 34% controlled (168 members)<br><br>These 3 counties drive 42% of the uncontrolled HTN burden. A targeted community health worker program projects <strong>$420K annual savings</strong> at 85% confidence.`,
+    drilldowns: [
+      {label: 'View Lee County members →', query: 'Show me Lee County high-risk HTN members'},
+      {label: 'Compare intervention options →', query: 'What works best for rural BP management?'},
+      {label: 'Project savings for these 3 counties →', query: 'Simulate CHW program for Lee, Phillips, Desha'}
+    ]
+  },
+  'cost': {
+    text: `<strong>Cost Driver Analysis:</strong><br><br>Total cardiometabolic PMPM: <strong>$218</strong> (down 4.2% from Q3)<br><br><strong>Top 3 cost drivers:</strong><br>1. Inpatient admissions — $82 PMPM (38% of spend)<br>2. GLP-1 Rx claims — $48 PMPM (22%, ↑34% QoQ)<br>3. Specialist visits — $39 PMPM (18%)<br><br>GLP-1 spend is accelerating fastest. Semaglutide drives 68% of GLP-1 claims. However, members on GLP-1 show 23% fewer ED visits — net economic impact may be positive.`,
+    drilldowns: [
+      {label: 'Analyze GLP-1 net impact →', query: 'Model GLP-1 total cost of care impact'},
+      {label: 'View inpatient breakdown →', query: 'What drives inpatient admissions?'},
+      {label: 'Compare to benchmarks →', query: 'How does our PMPM compare to state average?'}
+    ]
+  },
+  'rural': {
+    text: `<strong>Rural BP Management Evidence:</strong><br><br>Three evidence-based approaches for rural counties:<br><br>1. <strong>Community Health Workers (CHW)</strong><br>   • Cost: $45/member/month<br>   • Evidence: 18% BP control improvement (AHA 2023)<br>   • Best for: low-access rural areas<br><br>2. <strong>Remote BP Monitoring</strong><br>   • Cost: $12/member/month<br>   • Evidence: 14% improvement<br>   • Requires: smartphone/connected cuff<br><br>3. <strong>Pharmacist-led Titration</strong><br>   • Cost: $28/member/month<br>   • Evidence: 22% improvement<br>   • Requires: pharmacy partnerships<br><br>Recommendation: CHW + Remote monitoring combo for Lee/Phillips/Desha — projected 24% improvement.`,
+    drilldowns: [
+      {label: 'Simulate CHW + RPM combo →', query: 'Run ROI simulation for CHW + remote monitoring'},
+      {label: 'Find pharmacy partners →', query: 'List pharmacies in Lee, Phillips, Desha counties'}
+    ]
+  }
+};
+
+function getResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('bp control') || t.includes('blood pressure') || t.includes('county')) return aiResponses.bp;
+  if (t.includes('cost') || t.includes('pmpm') || t.includes('driver') || t.includes('spike')) return aiResponses.cost;
+  if (t.includes('rural') || t.includes('chw') || t.includes('what works')) return aiResponses.rural;
+  return aiResponses.default;
+}
+
+function toggleChat() {
+  const panel = document.getElementById('chat-panel');
+  const fab = document.getElementById('chat-fab');
+  panel.classList.toggle('open');
+  fab.style.display = panel.classList.contains('open') ? 'none' : 'flex';
+}
+
+function simulateChat(text) {
+  if (!text || !text.trim()) return;
+  const messages = document.getElementById('chatMessages');
+  const welcome = messages.querySelector('.welcome');
+  if (welcome) welcome.remove();
+
+  // User message
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = 'text-align:right;margin-bottom:12px;';
+  userDiv.innerHTML = `<div style="display:inline-block;background:var(--pastel-blue);border:1px solid rgba(91,124,247,0.15);border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:13px;max-width:80%;color:var(--text);">${text}</div>`;
+  messages.appendChild(userDiv);
+
+  // Typing
+  const typing = document.createElement('div');
+  typing.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;';
+  typing.innerHTML = `<div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;color:var(--text-muted);"><em>Analyzing population data...</em></div>`;
+  messages.appendChild(typing);
+  messages.scrollTop = messages.scrollHeight;
+
+  const resp = getResponse(text);
+
+  setTimeout(() => {
+    typing.remove();
+    const aiDiv = document.createElement('div');
+    aiDiv.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;';
+    let drillHtml = '';
+    if (resp.drilldowns) {
+      drillHtml = '<div style="margin-top:10px;">' + resp.drilldowns.map(d =>
+        `<button class="ai-drill-btn" onclick="simulateChat('${d.query}')">${d.label}</button>`
+      ).join(' ') + '</div>';
+    }
+    aiDiv.innerHTML = `<div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:13px;color:var(--text);max-width:85%;line-height:1.6;">${resp.text}${drillHtml}</div>`;
+    messages.appendChild(aiDiv);
+    messages.scrollTop = messages.scrollHeight;
+  }, 1600);
+
+  document.getElementById('chat-input').value = '';
+}
+
+function handleHeroSend() {
+  const input = document.getElementById('hero-search');
+  if (input.value.trim()) {
+    toggleChat();
+    setTimeout(() => simulateChat(input.value), 300);
+    input.value = '';
+  }
+}
+
+document.getElementById('hero-search').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') handleHeroSend();
+});
+</script>
+</body>
+</html>

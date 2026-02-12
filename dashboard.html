@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Population Dashboard — CardioMetabolic Intelligence</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-brand"><span class="topbar-logo">CardioMetabolic</span><span class="topbar-product">Intelligence</span></div>
+  <div class="topbar-right">
+    <a href="#" class="topbar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notifications</a>
+    <div class="topbar-user"><div class="topbar-avatar">DH</div>Daniel H.</div>
+  </div>
+</header>
+<!-- Sidebar -->
+<nav class="sidebar">
+  <a href="index.html" class="sidebar-icon" title="Home"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+  <a href="dashboard.html" class="sidebar-icon active" title="Dashboard"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></a>
+  <a href="insights.html" class="sidebar-icon" title="Insights"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></a>
+  <a href="care-team.html" class="sidebar-icon" title="Care Team"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></a>
+  <div class="sidebar-divider"></div>
+  <a href="simulator.html" class="sidebar-icon" title="ROI Simulator"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852 1.003 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.402-1.51 1z"/></svg></a>
+</nav>
+
+<div class="main-content">
+<div class="page-shell">
+<div class="wrap">
+  <div class="page-title-row">
+    <div><h1>Population Dashboard</h1><p class="subtitle">De-identified cardiometabolic population overview</p></div>
+    <button class="btn-outline" style="padding:8px 18px;font-size:12px;" onclick="window.print()">Export Brief</button>
+  </div>
+
+  <!-- Filters (WORKING) -->
+  <div class="filters" id="filterBar">
+    <button class="filter-chip active" data-filter="all" onclick="applyFilter('all',this)">All Members</button>
+    <button class="filter-chip" data-filter="rising" onclick="applyFilter('rising',this)">Rising Risk</button>
+    <button class="filter-chip" data-filter="high" onclick="applyFilter('high',this)">High Risk</button>
+    <button class="filter-chip" data-filter="critical" onclick="applyFilter('critical',this)">Critical</button>
+    <button class="filter-chip" data-filter="diabetes" onclick="applyFilter('diabetes',this)">Diabetes</button>
+    <button class="filter-chip" data-filter="htn" onclick="applyFilter('htn',this)">Hypertension</button>
+    <button class="filter-chip" data-filter="obesity" onclick="applyFilter('obesity',this)">Obesity</button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="metrics-row" id="metricsRow">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- Row 1: Trend + Radar -->
+  <div class="dash-grid" style="margin-bottom:16px;">
+    <div class="card">
+      <h3>PMPM Cost Trend <span class="card-badge" style="background:var(--pastel-blue);color:var(--blue);">8-month</span></h3>
+      <div class="chart-container"><canvas id="dashTrend" width="600" height="240"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Condition Burden <span class="card-badge" style="background:var(--pastel-purple);color:var(--purple);">Radar</span></h3>
+      <div class="chart-container"><canvas id="dashRadar" width="320" height="240"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Arkansas Map + Detail Panel -->
+  <div class="dash-grid" style="margin-bottom:16px;">
+    <div class="card">
+      <h3>County Risk Map <span class="card-badge" style="background:var(--pastel-orange);color:var(--orange);">75 counties</span></h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">Click a county to view cardiometabolic details on the right panel.</p>
+      <div id="arkansasMap"></div>
+      <div style="display:flex;gap:16px;align-items:center;margin-top:12px;font-size:10px;color:var(--text-muted);">
+        Risk: <span style="display:flex;align-items:center;gap:3px;"><span style="width:12px;height:12px;border-radius:2px;background:#3EBD8C;"></span> Low</span>
+        <span style="display:flex;align-items:center;gap:3px;"><span style="width:12px;height:12px;border-radius:2px;background:#F5A623;"></span> Moderate</span>
+        <span style="display:flex;align-items:center;gap:3px;"><span style="width:12px;height:12px;border-radius:2px;background:#F27BA5;"></span> High</span>
+        <span style="display:flex;align-items:center;gap:3px;"><span style="width:12px;height:12px;border-radius:2px;background:#F06060;"></span> Critical</span>
+      </div>
+    </div>
+    <div class="card county-detail-panel" id="countyDetail">
+      <div style="text-align:center;padding:40px 0;color:var(--text-muted);">
+        <svg width="40" height="40" fill="none" stroke="var(--border)" viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <p style="margin-top:10px;font-size:13px;">Click a county on the map to view details</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Gauges -->
+  <div class="dash-grid-3" style="margin-bottom:16px;">
+    <div class="card" style="text-align:center;"><h3 style="justify-content:center;">BP Control Rate</h3><div class="chart-container"><canvas id="gaugeBP" width="180" height="140"></canvas></div></div>
+    <div class="card" style="text-align:center;"><h3 style="justify-content:center;">A1c Screening</h3><div class="chart-container"><canvas id="gaugeA1c" width="180" height="140"></canvas></div></div>
+    <div class="card" style="text-align:center;"><h3 style="justify-content:center;">Statin Adherence</h3><div class="chart-container"><canvas id="gaugeStatin" width="180" height="140"></canvas></div></div>
+  </div>
+
+  <!-- Row 4: Opportunities -->
+  <div class="card">
+    <h3>Financial Opportunities <span class="card-badge" style="background:var(--pastel-green);color:var(--green);" id="oppTotal">$2.4M potential</span></h3>
+    <table class="data-table" id="oppTable">
+      <thead><tr><th>Opportunity</th><th>Eligible</th><th>Gap Rate</th><th>Savings</th><th>Confidence</th><th>Priority</th></tr></thead>
+      <tbody id="oppBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- Chat FAB -->
+<button class="chat-fab" onclick="toggleChat()" id="chat-fab"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-panel-header"><div class="title"><div class="ai-badge">AI</div><div><h4>Insights Copilot</h4><div class="context">Context: Population Dashboard</div></div></div><button class="chat-panel-close" onclick="toggleChat()"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="welcome"><div class="welcome-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><p>Dashboard Intelligence</p>
+      <div class="ai-category">📊 Analysis</div>
+      <button class="suggestion-btn" onclick="simChat('What drove the PMPM decrease this quarter?')">What drove the PMPM decrease this quarter?</button>
+      <button class="suggestion-btn" onclick="simChat('Which counties need urgent intervention?')">Which counties need urgent intervention?</button>
+      <div class="ai-category">🔍 Drill Down</div>
+      <button class="suggestion-btn" onclick="simChat('Break down inpatient costs by cluster')">Break down inpatient costs by cluster</button>
+      <button class="suggestion-btn" onclick="simChat('Show rising-risk members trending toward diabetes')">Show rising-risk trending toward diabetes</button>
+      <div class="ai-category">📋 Actions</div>
+      <button class="suggestion-btn" onclick="simChat('Generate quarterly executive brief')">Generate quarterly executive brief</button>
+    </div>
+  </div>
+  <div class="chat-input-area"><input type="text" placeholder="Ask about your dashboard..." id="chat-input" onkeydown="if(event.key==='Enter')simChat(this.value)"><button class="send" onclick="simChat(document.getElementById('chat-input').value)"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+</div>
+
+<script src="charts.js"></script>
+<script>
+// ===== FILTER DATA =====
+const filterData = {
+  all:      { members: 14832, pmpm: '$218', gaps: '6,847', savings: '$2.4M', pmpmChange: '↓ 4.2% vs Q3', gapsChange: '↓ 11% closed', savingsConf: '85% confidence', membersChange: '+312 from Q3' },
+  rising:   { members: '6,971', pmpm: '$285', gaps: '3,120', savings: '$1.1M', pmpmChange: '↑ 2.8% vs Q3', gapsChange: '↓ 8% closed', savingsConf: '78% confidence', membersChange: '+180 from Q3' },
+  high:     { members: '3,840', pmpm: '$420', gaps: '2,410', savings: '$860K', pmpmChange: '↓ 5.1% vs Q3', gapsChange: '↓ 14% closed', savingsConf: '82% confidence', membersChange: '+68 from Q3' },
+  critical: { members: '1,732', pmpm: '$892', gaps: '1,890', savings: '$480K', pmpmChange: '↓ 3.2% vs Q3', gapsChange: '↓ 6% closed', savingsConf: '65% confidence', membersChange: '+22 from Q3' },
+  diabetes: { members: '4,680', pmpm: '$385', gaps: '2,840', savings: '$940K', pmpmChange: '↑ 1.4% vs Q3', gapsChange: '↓ 9% closed', savingsConf: '80% confidence', membersChange: '+95 from Q3' },
+  htn:      { members: '6,280', pmpm: '$342', gaps: '3,620', savings: '$1.2M', pmpmChange: '↓ 3.8% vs Q3', gapsChange: '↓ 12% closed', savingsConf: '84% confidence', membersChange: '+142 from Q3' },
+  obesity:  { members: '5,420', pmpm: '$310', gaps: '2,180', savings: '$780K', pmpmChange: '↑ 0.6% vs Q3', gapsChange: '↓ 7% closed', savingsConf: '76% confidence', membersChange: '+210 from Q3' }
+};
+
+const oppData = {
+  all: [
+    { name:'BP Control Improvement', eligible:'4,218', gap:'48% uncontrolled', savings:'$860K', conf:87, priority:'Critical', pColor:'red' },
+    { name:'DPP Enrollment Scale-up', eligible:'2,840', gap:'12% enrolled', savings:'$620K', conf:78, priority:'High', pColor:'orange' },
+    { name:'A1c Screening', eligible:'3,420', gap:'35% overdue', savings:'$380K', conf:82, priority:'High', pColor:'orange' },
+    { name:'Statin Adherence', eligible:'2,150', gap:'28% non-adherent', savings:'$310K', conf:74, priority:'Medium', pColor:'blue' },
+    { name:'Avoidable ED Diversion', eligible:'1,680', gap:'42% avoidable', savings:'$230K', conf:69, priority:'Medium', pColor:'blue' }
+  ],
+  rising: [
+    { name:'DPP Enrollment', eligible:'2,840', gap:'88% eligible', savings:'$620K', conf:78, priority:'Critical', pColor:'red' },
+    { name:'Lifestyle Intervention', eligible:'1,920', gap:'72% unreferred', savings:'$340K', conf:72, priority:'High', pColor:'orange' },
+    { name:'A1c Monitoring', eligible:'1,680', gap:'38% overdue', savings:'$180K', conf:80, priority:'Medium', pColor:'blue' }
+  ],
+  high: [
+    { name:'BP Control', eligible:'2,840', gap:'52% uncontrolled', savings:'$560K', conf:85, priority:'Critical', pColor:'red' },
+    { name:'Statin Adherence', eligible:'1,420', gap:'38% PDC<80%', savings:'$210K', conf:76, priority:'High', pColor:'orange' }
+  ],
+  critical: [
+    { name:'CHF Follow-up', eligible:'620', gap:'35% overdue', savings:'$280K', conf:62, priority:'Critical', pColor:'red' },
+    { name:'Med Reconciliation', eligible:'1,120', gap:'48% due', savings:'$200K', conf:68, priority:'Critical', pColor:'red' }
+  ],
+  diabetes: [
+    { name:'A1c <9% Management', eligible:'1,680', gap:'22% A1c>9', savings:'$420K', conf:82, priority:'Critical', pColor:'red' },
+    { name:'Eye Exam Screening', eligible:'2,340', gap:'28% overdue', savings:'$180K', conf:85, priority:'High', pColor:'orange' },
+    { name:'GLP-1 Optimization', eligible:'1,400', gap:'PA barriers', savings:'$340K', conf:72, priority:'High', pColor:'orange' }
+  ],
+  htn: [
+    { name:'BP Control Improvement', eligible:'4,218', gap:'48% uncontrolled', savings:'$860K', conf:87, priority:'Critical', pColor:'red' },
+    { name:'Remote BP Monitoring', eligible:'2,100', gap:'pilot eligible', savings:'$240K', conf:74, priority:'High', pColor:'orange' }
+  ],
+  obesity: [
+    { name:'DPP Enrollment', eligible:'2,840', gap:'88% eligible', savings:'$620K', conf:78, priority:'Critical', pColor:'red' },
+    { name:'Weight Management Referral', eligible:'3,200', gap:'72% unreferred', savings:'$160K', conf:68, priority:'Medium', pColor:'blue' }
+  ]
+};
+
+let currentFilter = 'all';
+
+function applyFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMetrics(filter);
+  renderOpportunities(filter);
+}
+
+function renderMetrics(filter) {
+  const d = filterData[filter] || filterData.all;
+  document.getElementById('metricsRow').innerHTML = `
+    <div class="metric-card"><div class="mc-label">Total Members</div><div class="mc-val">${typeof d.members==='number'?d.members.toLocaleString():d.members}</div><div class="mc-change mc-up">${d.membersChange}</div></div>
+    <div class="metric-card"><div class="mc-label">Cardiometabolic PMPM</div><div class="mc-val">${d.pmpm}</div><div class="mc-change mc-down">${d.pmpmChange}</div></div>
+    <div class="metric-card"><div class="mc-label">Open Care Gaps</div><div class="mc-val">${d.gaps}</div><div class="mc-change mc-down">${d.gapsChange}</div></div>
+    <div class="metric-card"><div class="mc-label">Projected Savings</div><div class="mc-val">${d.savings}</div><div class="mc-change" style="color:var(--green);">${d.savingsConf}</div></div>
+  `;
+}
+
+function renderOpportunities(filter) {
+  const opps = oppData[filter] || oppData.all;
+  const total = opps.reduce((s,o) => s + parseFloat(o.savings.replace(/[$KM,]/g,'')) * (o.savings.includes('M')?1000:1), 0);
+  document.getElementById('oppTotal').textContent = total >= 1000 ? '$' + (total/1000).toFixed(1) + 'M potential' : '$' + total + 'K potential';
+  document.getElementById('oppBody').innerHTML = opps.map(o => `
+    <tr>
+      <td><strong>${o.name}</strong></td>
+      <td>${o.eligible}</td>
+      <td><span style="color:var(--${o.pColor});">${o.gap}</span></td>
+      <td style="font-weight:700;color:var(--green);">${o.savings}</td>
+      <td><div style="width:60px;height:5px;background:var(--pastel-green);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;"><div style="width:${o.conf}%;height:100%;background:var(--green);border-radius:3px;"></div></div> <span style="font-size:10px;color:var(--text-muted);">${o.conf}%</span></td>
+      <td><span style="background:var(--pastel-${o.pColor});color:var(--${o.pColor});padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;">${o.priority}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ===== COUNTY MAP DATA =====
+const counties = [
+  {name:'Benton',risk:.22,pop:1420,pmpm:185,bpControl:62,a1c:71,conditions:['Pre-Diabetes','HTN Stage 1']},
+  {name:'Washington',risk:.28,pop:1180,pmpm:205,bpControl:58,a1c:68,conditions:['Obesity','Pre-Diabetes']},
+  {name:'Madison',risk:.35,pop:280,pmpm:240,bpControl:52,a1c:64,conditions:['HTN Stage 2','Obesity']},
+  {name:'Carroll',risk:.32,pop:310,pmpm:228,bpControl:54,a1c:66,conditions:['HTN','Dyslipidemia']},
+  {name:'Boone',risk:.38,pop:260,pmpm:252,bpControl:48,a1c:62,conditions:['Diabetes','HTN']},
+  {name:'Marion',risk:.42,pop:180,pmpm:268,bpControl:45,a1c:58,conditions:['Diabetes','Obesity']},
+  {name:'Baxter',risk:.36,pop:340,pmpm:242,bpControl:50,a1c:65,conditions:['HTN','Pre-Diabetes']},
+  {name:'Fulton',risk:.48,pop:120,pmpm:310,bpControl:38,a1c:55,conditions:['Diabetes','CKD']},
+  {name:'Randolph',risk:.44,pop:160,pmpm:285,bpControl:42,a1c:58,conditions:['HTN Stage 2','Obesity']},
+  {name:'Clay',risk:.52,pop:140,pmpm:340,bpControl:35,a1c:52,conditions:['Diabetes','HTN','CKD']},
+  {name:'Crawford',risk:.30,pop:420,pmpm:218,bpControl:56,a1c:67,conditions:['Pre-Diabetes','HTN Stage 1']},
+  {name:'Franklin',risk:.34,pop:180,pmpm:235,bpControl:52,a1c:64,conditions:['HTN','Obesity']},
+  {name:'Johnson',risk:.38,pop:220,pmpm:255,bpControl:48,a1c:61,conditions:['Diabetes','HTN']},
+  {name:'Pope',risk:.32,pop:480,pmpm:225,bpControl:54,a1c:66,conditions:['Pre-Diabetes','Dyslipidemia']},
+  {name:'Searcy',risk:.45,pop:80,pmpm:295,bpControl:40,a1c:56,conditions:['Diabetes','Obesity','HTN']},
+  {name:'Van Buren',risk:.40,pop:140,pmpm:265,bpControl:46,a1c:60,conditions:['HTN Stage 2','Pre-Diabetes']},
+  {name:'Cleburne',risk:.35,pop:210,pmpm:238,bpControl:51,a1c:64,conditions:['HTN','Dyslipidemia']},
+  {name:'Independence',risk:.42,pop:280,pmpm:272,bpControl:44,a1c:58,conditions:['Diabetes','HTN','Obesity']},
+  {name:'Sharp',risk:.46,pop:120,pmpm:298,bpControl:40,a1c:55,conditions:['Diabetes','CKD']},
+  {name:'Lawrence',risk:.44,pop:140,pmpm:288,bpControl:42,a1c:57,conditions:['HTN Stage 2','Diabetes']},
+  {name:'Greene',risk:.38,pop:320,pmpm:252,bpControl:48,a1c:62,conditions:['Pre-Diabetes','HTN']},
+  {name:'Craighead',risk:.34,pop:680,pmpm:232,bpControl:53,a1c:65,conditions:['Obesity','Pre-Diabetes']},
+  {name:'Mississippi',risk:.58,pop:340,pmpm:385,bpControl:30,a1c:48,conditions:['Diabetes','HTN','CHF']},
+  {name:'Poinsett',risk:.50,pop:200,pmpm:328,bpControl:36,a1c:52,conditions:['Diabetes','HTN Stage 2']},
+  {name:'Cross',risk:.52,pop:140,pmpm:345,bpControl:34,a1c:50,conditions:['Diabetes','CKD','HTN']},
+  {name:'Sebastian',risk:.28,pop:720,pmpm:208,bpControl:58,a1c:69,conditions:['Pre-Diabetes','Dyslipidemia']},
+  {name:'Logan',risk:.35,pop:180,pmpm:240,bpControl:51,a1c:64,conditions:['HTN','Obesity']},
+  {name:'Scott',risk:.42,pop:100,pmpm:275,bpControl:44,a1c:58,conditions:['Diabetes','HTN']},
+  {name:'Yell',risk:.40,pop:180,pmpm:262,bpControl:46,a1c:60,conditions:['HTN Stage 2','Obesity']},
+  {name:'Conway',risk:.36,pop:160,pmpm:245,bpControl:50,a1c:63,conditions:['Pre-Diabetes','HTN']},
+  {name:'Faulkner',risk:.26,pop:680,pmpm:198,bpControl:60,a1c:70,conditions:['Pre-Diabetes','HTN Stage 1']},
+  {name:'White',risk:.34,pop:520,pmpm:232,bpControl:53,a1c:65,conditions:['HTN','Obesity']},
+  {name:'Jackson',risk:.50,pop:140,pmpm:330,bpControl:36,a1c:52,conditions:['Diabetes','HTN Stage 2','CKD']},
+  {name:'Woodruff',risk:.55,pop:60,pmpm:360,bpControl:32,a1c:48,conditions:['Diabetes','CHF','CKD']},
+  {name:'Crittenden',risk:.56,pop:380,pmpm:372,bpControl:31,a1c:47,conditions:['Diabetes','HTN','Obesity','CHF']},
+  {name:'St. Francis',risk:.62,pop:220,pmpm:410,bpControl:28,a1c:44,conditions:['Diabetes','HTN','CHF','CKD']},
+  {name:'Lee',risk:.68,pop:182,pmpm:445,bpControl:25,a1c:40,conditions:['Diabetes','HTN','CHF','CKD','Obesity']},
+  {name:'Pulaski',risk:.30,pop:2200,pmpm:215,bpControl:56,a1c:68,conditions:['Pre-Diabetes','HTN','Obesity']},
+  {name:'Lonoke',risk:.28,pop:420,pmpm:205,bpControl:58,a1c:69,conditions:['Pre-Diabetes','HTN Stage 1']},
+  {name:'Prairie',risk:.40,pop:80,pmpm:268,bpControl:45,a1c:59,conditions:['HTN Stage 2','Diabetes']},
+  {name:'Monroe',risk:.52,pop:60,pmpm:342,bpControl:34,a1c:50,conditions:['Diabetes','CKD','HTN']},
+  {name:'Phillips',risk:.65,pop:245,pmpm:430,bpControl:26,a1c:42,conditions:['Diabetes','HTN','CHF','CKD']},
+  {name:'Saline',risk:.24,pop:680,pmpm:190,bpControl:62,a1c:72,conditions:['Pre-Diabetes']},
+  {name:'Garland',risk:.30,pop:620,pmpm:218,bpControl:55,a1c:67,conditions:['HTN','Obesity']},
+  {name:'Hot Spring',risk:.38,pop:240,pmpm:255,bpControl:48,a1c:61,conditions:['Diabetes','HTN']},
+  {name:'Grant',risk:.32,pop:140,pmpm:225,bpControl:54,a1c:66,conditions:['Pre-Diabetes','HTN']},
+  {name:'Jefferson',risk:.48,pop:480,pmpm:315,bpControl:38,a1c:54,conditions:['Diabetes','HTN Stage 2','Obesity']},
+  {name:'Lincoln',risk:.44,pop:100,pmpm:290,bpControl:42,a1c:57,conditions:['Diabetes','HTN']},
+  {name:'Desha',risk:.62,pop:168,pmpm:408,bpControl:28,a1c:43,conditions:['Diabetes','HTN','CHF','CKD']},
+  {name:'Drew',risk:.46,pop:140,pmpm:300,bpControl:40,a1c:56,conditions:['Diabetes','Obesity','HTN']},
+  {name:'Ashley',risk:.48,pop:160,pmpm:318,bpControl:38,a1c:54,conditions:['Diabetes','HTN Stage 2']},
+  {name:'Chicot',risk:.58,pop:80,pmpm:380,bpControl:30,a1c:46,conditions:['Diabetes','HTN','CHF']},
+  {name:'Clark',risk:.36,pop:180,pmpm:242,bpControl:50,a1c:64,conditions:['HTN','Pre-Diabetes']},
+  {name:'Pike',risk:.40,pop:80,pmpm:265,bpControl:46,a1c:60,conditions:['HTN Stage 2','Obesity']},
+  {name:'Howard',risk:.42,pop:100,pmpm:275,bpControl:44,a1c:58,conditions:['Diabetes','HTN']},
+  {name:'Hempstead',risk:.44,pop:160,pmpm:288,bpControl:42,a1c:57,conditions:['Diabetes','Obesity']},
+  {name:'Nevada',risk:.46,pop:60,pmpm:298,bpControl:40,a1c:55,conditions:['Diabetes','CKD']},
+  {name:'Columbia',risk:.42,pop:180,pmpm:276,bpControl:44,a1c:58,conditions:['HTN','Diabetes']},
+  {name:'Union',risk:.38,pop:280,pmpm:255,bpControl:48,a1c:62,conditions:['HTN','Pre-Diabetes']},
+  {name:'Ouachita',risk:.40,pop:180,pmpm:265,bpControl:46,a1c:60,conditions:['Diabetes','HTN']},
+  {name:'Calhoun',risk:.44,pop:40,pmpm:290,bpControl:42,a1c:56,conditions:['Diabetes','HTN']},
+  {name:'Dallas',risk:.42,pop:60,pmpm:278,bpControl:44,a1c:58,conditions:['Diabetes','Obesity']},
+  {name:'Bradley',risk:.46,pop:80,pmpm:300,bpControl:40,a1c:55,conditions:['Diabetes','HTN']},
+  {name:'Miller',risk:.36,pop:320,pmpm:242,bpControl:50,a1c:64,conditions:['Pre-Diabetes','HTN']},
+  {name:'Lafayette',risk:.48,pop:60,pmpm:315,bpControl:38,a1c:54,conditions:['Diabetes','HTN Stage 2']},
+  {name:'Little River',risk:.40,pop:100,pmpm:268,bpControl:45,a1c:59,conditions:['HTN','Obesity']},
+  {name:'Sevier',risk:.38,pop:120,pmpm:255,bpControl:48,a1c:62,conditions:['Pre-Diabetes','HTN']},
+  {name:'Polk',risk:.36,pop:160,pmpm:242,bpControl:50,a1c:64,conditions:['HTN','Dyslipidemia']},
+  {name:'Montgomery',risk:.42,pop:60,pmpm:278,bpControl:44,a1c:58,conditions:['Diabetes','Obesity']},
+  {name:'Perry',risk:.38,pop:80,pmpm:255,bpControl:48,a1c:62,conditions:['HTN','Pre-Diabetes']},
+  {name:'Stone',risk:.40,pop:80,pmpm:268,bpControl:46,a1c:60,conditions:['HTN Stage 2','Pre-Diabetes']},
+  {name:'Izard',risk:.44,pop:100,pmpm:288,bpControl:42,a1c:57,conditions:['Diabetes','HTN']},
+  {name:'Newton',risk:.42,pop:60,pmpm:275,bpControl:44,a1c:58,conditions:['Obesity','HTN']},
+  {name:'Cleveland',risk:.40,pop:60,pmpm:265,bpControl:46,a1c:60,conditions:['Pre-Diabetes','HTN']},
+  {name:'Arkansas',risk:.46,pop:140,pmpm:298,bpControl:40,a1c:56,conditions:['Diabetes','HTN Stage 2']}
+];
+
+function buildCountyMap() {
+  // Arkansas-shaped grid layout (12 cols x 10 rows)
+  // 1=valid cell, 0=empty. Roughly Arkansas shape.
+  const shape = [
+    [0,0,1,1,1,1,1,1,1,1,1,0],
+    [0,1,1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,0],
+    [1,1,1,1,1,1,1,1,1,1,0,0],
+    [0,1,1,1,1,1,1,1,1,1,0,0],
+    [0,1,1,1,1,1,1,1,1,0,0,0],
+    [0,0,1,1,1,1,1,1,1,0,0,0],
+    [0,0,0,1,1,1,1,1,0,0,0,0],
+    [0,0,0,0,1,1,1,0,0,0,0,0]
+  ];
+
+  const container = document.getElementById('arkansasMap');
+  const cellSize = 42, gap = 3;
+  let ci = 0;
+  const svgW = 12*(cellSize+gap), svgH = 10*(cellSize+gap);
+
+  let svg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:auto;">`;
+  for(let r=0;r<10;r++){
+    for(let c=0;c<12;c++){
+      if(shape[r][c]===1 && ci < counties.length){
+        const co = counties[ci];
+        const x = c*(cellSize+gap), y = r*(cellSize+gap);
+        let fill;
+        if(co.risk<.35) fill='#3EBD8C';
+        else if(co.risk<.50) fill='#F5A623';
+        else if(co.risk<.60) fill='#F27BA5';
+        else fill='#F06060';
+        svg += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="4" fill="${fill}" class="county-path" data-idx="${ci}" onclick="selectCounty(${ci})" style="cursor:pointer;"/>`;
+        svg += `<text x="${x+cellSize/2}" y="${y+cellSize/2+1}" text-anchor="middle" fill="white" font-size="7" font-family="Inter" font-weight="600" pointer-events="none">${co.name.substring(0,6)}</text>`;
+        svg += `<text x="${x+cellSize/2}" y="${y+cellSize/2+10}" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="6" font-family="Inter" pointer-events="none">${Math.round(co.risk*100)}%</text>`;
+        ci++;
+      }
+    }
+  }
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+function selectCounty(idx) {
+  document.querySelectorAll('.county-path').forEach(p=>p.classList.remove('selected'));
+  document.querySelector(`.county-path[data-idx="${idx}"]`).classList.add('selected');
+  const co = counties[idx];
+  const riskLabel = co.risk<.35?'Low':co.risk<.50?'Moderate':co.risk<.60?'High':'Critical';
+  const riskColor = co.risk<.35?'green':co.risk<.50?'orange':co.risk<.60?'pink':'red';
+  document.getElementById('countyDetail').innerHTML = `
+    <h3>${co.name} County <span class="card-badge" style="background:var(--pastel-${riskColor});color:var(--${riskColor});">${riskLabel} Risk</span></h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">Members</div>
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:700;">${co.pop}</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;">PMPM</div>
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:700;">$${co.pmpm}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:600;margin-bottom:8px;">KEY METRICS</div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F5FA;font-size:12px;"><span>BP Control Rate</span><strong style="color:${co.bpControl<40?'var(--red)':co.bpControl<55?'var(--orange)':'var(--green)'};">${co.bpControl}%</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F5FA;font-size:12px;"><span>A1c Screening Rate</span><strong style="color:${co.a1c<50?'var(--red)':co.a1c<65?'var(--orange)':'var(--green)'};">${co.a1c}%</strong></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F5FA;font-size:12px;"><span>Risk Score</span><strong style="color:var(--${riskColor});">${Math.round(co.risk*100)}%</strong></div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:600;margin-bottom:8px;">TOP CONDITIONS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">${co.conditions.map(c=>`<span style="font-size:10px;padding:3px 10px;border-radius:20px;background:var(--pastel-orange);color:var(--orange);font-weight:600;">${c}</span>`).join('')}</div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:600;margin-bottom:8px;">RECOMMENDED ACTIONS</div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.6;">
+        ${co.bpControl<40?'• <strong style="color:var(--text);">Urgent:</strong> Deploy CHW program for BP management<br>':''}
+        ${co.a1c<55?'• <strong style="color:var(--text);">Priority:</strong> A1c screening outreach campaign<br>':''}
+        ${co.risk>.50?'• <strong style="color:var(--text);">Monitor:</strong> Weekly risk score trending<br>':''}
+        • Schedule community health event
+      </div>
+    </div>
+  `;
+}
+
+// INIT
+renderMetrics('all');
+renderOpportunities('all');
+buildCountyMap();
+
+function initCharts(){
+  const H = window.HCharts;
+  if(!H) return;
+  H.drawArea('dashTrend',{
+    labels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'],
+    series:[
+      {label:'Total PMPM',values:[485,502,518,545,530,512,498,487],color:H.COLORS.blue},
+      {label:'CardioMet PMPM',values:[210,225,238,260,248,235,222,218],color:H.COLORS.purple}
+    ]
+  });
+  H.drawRadar('dashRadar',{
+    labels:['Diabetes','HTN','Dyslipidemia','Obesity','CKD','Heart Failure'],
+    datasets:[
+      {label:'Your Pop.',values:[72,85,65,78,42,28],color:H.COLORS.blue},
+      {label:'Benchmark',values:[58,68,60,62,38,32],color:H.COLORS.purple}
+    ]
+  });
+  H.drawGauge('gaugeBP',52,100,'Target: 70%',H.COLORS.blue);
+  H.drawGauge('gaugeA1c',65,100,'Target: 80%',H.COLORS.green);
+  H.drawGauge('gaugeStatin',72,100,'Target: 85%',H.COLORS.purple);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initCharts);
+else setTimeout(initCharts,100);
+
+// Chat
+function toggleChat(){document.getElementById('chat-panel').classList.toggle('open');document.getElementById('chat-fab').style.display=document.getElementById('chat-panel').classList.contains('open')?'none':'flex';}
+function simChat(q){
+  if(!q||!q.trim())return;const m=document.getElementById('chatMessages');const w=m.querySelector('.welcome');if(w)w.remove();
+  m.innerHTML+=`<div style="text-align:right;margin-bottom:12px;"><div style="display:inline-block;background:var(--pastel-blue);border:1px solid rgba(91,124,247,0.15);border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:13px;max-width:80%;">${q}</div></div>`;
+  m.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:12px;" id="typing"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;color:var(--text-muted);"><em>Analyzing...</em></div></div>`;
+  m.scrollTop=m.scrollHeight;document.getElementById('chat-input').value='';
+  setTimeout(()=>{
+    const t=document.getElementById('typing');if(t)t.remove();
+    m.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:12px;"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:13px;max-width:85%;line-height:1.6;"><strong>Insight:</strong> PMPM decreased 4.2% in Q4, driven by 15% reduction in avoidable ED visits and improved BP control in the HTN+Obesity cohort. Lee, Phillips, and Desha counties remain outliers with BP control below 35%.<br><br><button class="ai-drill-btn" onclick="simChat('Show Lee County intervention options')">Drill into Lee County →</button> <button class="ai-drill-btn" onclick="simChat('Compare ED costs across clusters')">Compare ED by cluster →</button></div></div>`;
+    m.scrollTop=m.scrollHeight;
+  },1400);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROI Simulator — CardioMetabolic Intelligence</title>
+<link rel="stylesheet" href="app.css">
+<style>
+.scenario-tabs { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+.scenario-tab { padding: 8px 18px; border-radius: 30px; border: 1.5px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--surface); transition: all 0.2s; cursor: pointer; }
+.scenario-tab.active { background: var(--pastel-blue); border-color: var(--blue); color: var(--blue); }
+.scenario-tab:hover:not(.active) { border-color: var(--text-muted); }
+
+.sim-input-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 14px; }
+.sim-input-card h3 { font-size: 14px; margin-bottom: 4px; font-family: var(--font-display); }
+.sim-input-card .desc { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+
+.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #F5F5FA; }
+.toggle-row:last-child { border: none; }
+.toggle-label { font-size: 12px; font-weight: 500; }
+.toggle-sub { font-size: 10px; color: var(--text-muted); }
+.toggle-switch { position: relative; width: 40px; height: 22px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 22px; transition: 0.3s; }
+.toggle-slider::before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+.toggle-switch input:checked + .toggle-slider { background: var(--blue); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+.ed-sim-section { background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-purple) 100%); border: 1px solid rgba(155,123,247,0.15); border-radius: var(--radius); padding: 22px; margin-bottom: 14px; }
+.ed-sim-section h3 { font-size: 14px; margin-bottom: 4px; }
+.ed-prob-display { text-align: center; margin: 16px 0; }
+.ed-prob-val { font-family: var(--font-display); font-size: 48px; font-weight: 700; color: var(--purple); }
+.ed-prob-label { font-size: 12px; color: var(--text-muted); }
+.ds-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.7); border: 1.5px solid transparent; border-radius: var(--radius-sm); margin-bottom: 6px; cursor: pointer; transition: all 0.15s; }
+.ds-option:hover { border-color: var(--purple); }
+.ds-option.selected { border-color: var(--purple); background: rgba(255,255,255,0.95); }
+.ds-radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ds-option.selected .ds-radio { border-color: var(--purple); }
+.ds-option.selected .ds-radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--purple); }
+.ds-text { font-size: 12px; font-weight: 500; }
+.ds-text small { font-weight: 400; color: var(--text-muted); display: block; margin-top: 1px; font-size: 10px; }
+
+.projection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.proj-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 16px; text-align: center; }
+.proj-period { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; }
+.proj-val { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
+.proj-detail { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+.confidence-bar { height: 6px; background: var(--pastel-blue); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+.confidence-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+.breakdown-detail { margin-top: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+.breakdown-detail h4 { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.bd-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #F5F5FA; font-size: 11px; }
+.bd-row:last-child { border: none; }
+.bd-bar { width: 60px; height: 4px; background: var(--pastel-blue); border-radius: 2px; overflow: hidden; }
+.bd-bar-fill { height: 100%; border-radius: 2px; }
+
+.assumption-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.assumption-item { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 10px 12px; font-size: 11px; }
+.assumption-item strong { color: var(--text); }
+.assumption-item span { color: var(--text-muted); }
+</style>
+</head>
+<body>
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-brand"><span class="topbar-logo">CardioMetabolic</span><span class="topbar-product">Intelligence</span></div>
+  <div class="topbar-right">
+    <a href="#" class="topbar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notifications</a>
+    <div class="topbar-user"><div class="topbar-avatar">DH</div>Daniel H.</div>
+  </div>
+</header>
+<!-- Sidebar -->
+<nav class="sidebar">
+  <a href="index.html" class="sidebar-icon" title="Home"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+  <a href="dashboard.html" class="sidebar-icon" title="Dashboard"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></a>
+  <a href="insights.html" class="sidebar-icon" title="Insights"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></a>
+  <a href="care-team.html" class="sidebar-icon" title="Care Team"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></a>
+  <div class="sidebar-divider"></div>
+  <a href="simulator.html" class="sidebar-icon active" title="ROI Simulator"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852 1.003 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.402-1.51 1z"/></svg></a>
+</nav>
+
+<div class="main-content">
+<div class="page-shell">
+<div class="wrap">
+  <div class="page-title-row">
+    <div><h1>ROI Simulator & Scenario Planner</h1><p class="subtitle">Transparent cost-savings models with confidence intervals</p></div>
+  </div>
+
+  <!-- Scenario Tabs -->
+  <div class="scenario-tabs">
+    <button class="scenario-tab active" onclick="setScenario(this,'all')">Combined Scenarios</button>
+    <button class="scenario-tab" onclick="setScenario(this,'bp')">BP Control</button>
+    <button class="scenario-tab" onclick="setScenario(this,'dpp')">DPP Enrollment</button>
+    <button class="scenario-tab" onclick="setScenario(this,'glp1')">GLP-1 Policy</button>
+    <button class="scenario-tab" onclick="setScenario(this,'ed')">Avoidable ED</button>
+  </div>
+
+  <div class="sim-layout">
+    <!-- LEFT: Controls -->
+    <div>
+      <!-- BP -->
+      <div class="sim-input-card" id="secBP">
+        <h3>🩺 BP Control Improvement</h3>
+        <p class="desc">Improve blood pressure control rates. Currently 52% controlled; national benchmark 70%.</p>
+        <div class="slider-group"><label>Target BP Control Rate <span id="bpVal">65%</span></label><input type="range" min="52" max="85" value="65" id="bpSlider" oninput="updateSim()"></div>
+        <div class="slider-group"><label>Program Reach <span id="bpReachVal">60%</span></label><input type="range" min="20" max="100" value="60" id="bpReachSlider" oninput="updateSim()"></div>
+        <div class="toggle-row"><div><div class="toggle-label">Community health workers</div><div class="toggle-sub">$45/member/month, improves rural reach</div></div><label class="toggle-switch"><input type="checkbox" id="chwToggle" onchange="updateSim()" checked><span class="toggle-slider"></span></label></div>
+        <div class="toggle-row"><div><div class="toggle-label">Remote BP monitoring</div><div class="toggle-sub">Connected cuff at $12/member/month</div></div><label class="toggle-switch"><input type="checkbox" id="rbpmToggle" onchange="updateSim()"><span class="toggle-slider"></span></label></div>
+      </div>
+
+      <!-- DPP -->
+      <div class="sim-input-card" id="secDPP">
+        <h3>🏃 Diabetes Prevention Program</h3>
+        <p class="desc">2,840 eligible members. Current enrollment: 12%. Evidence: 58% T2D risk reduction for completers.</p>
+        <div class="slider-group"><label>Target Enrollment <span id="dppVal">35%</span></label><input type="range" min="12" max="80" value="35" id="dppSlider" oninput="updateSim()"></div>
+        <div class="slider-group"><label>Completion Rate <span id="dppCompVal">55%</span></label><input type="range" min="30" max="80" value="55" id="dppCompSlider" oninput="updateSim()"></div>
+        <div class="toggle-row"><div><div class="toggle-label">Virtual DPP option</div><div class="toggle-sub">Lower cost, higher reach, 8% lower completion</div></div><label class="toggle-switch"><input type="checkbox" id="vdppToggle" onchange="updateSim()" checked><span class="toggle-slider"></span></label></div>
+      </div>
+
+      <!-- GLP-1 -->
+      <div class="sim-input-card" id="secGLP1">
+        <h3>💊 GLP-1 Policy Scenario</h3>
+        <p class="desc">Model net impact of expanding GLP-1 coverage. Higher Rx offset by reduced hospitalizations.</p>
+        <div class="slider-group"><label>GLP-1 Coverage <span id="glpVal">25%</span></label><input type="range" min="5" max="60" value="25" id="glpSlider" oninput="updateSim()"></div>
+        <div class="slider-group"><label>Adherence Rate <span id="glpAdhVal">65%</span></label><input type="range" min="40" max="90" value="65" id="glpAdhSlider" oninput="updateSim()"></div>
+        <div class="toggle-row"><div><div class="toggle-label">Step therapy required</div><div class="toggle-sub">Require metformin trial first</div></div><label class="toggle-switch"><input type="checkbox" id="stepToggle" onchange="updateSim()" checked><span class="toggle-slider"></span></label></div>
+      </div>
+
+      <!-- Avoidable ED -->
+      <div class="ed-sim-section" id="secED">
+        <h3>🏥 Avoidable ED Diversion</h3>
+        <p class="desc" style="color:var(--text-muted);">1,680 members had potentially avoidable ED visits last year.</p>
+        <div class="ed-prob-display"><div class="ed-prob-val" id="edProbVal">42%</div><div class="ed-prob-label">Avoidable ED Visit Probability</div></div>
+        <div class="slider-group"><label>Diversion Rate <span id="edDivVal">42%</span></label><input type="range" min="10" max="70" value="42" id="edSlider" oninput="updateED()"></div>
+        <div style="margin-top:12px;">
+          <p style="font-size:12px;font-weight:600;margin-bottom:8px;">Diversion Strategy:</p>
+          <div class="ds-option selected" onclick="selectStrategy(this,'nurse')"><div class="ds-radio"></div><div class="ds-text">24/7 Nurse Hotline<small>$8/member/month · 22% ED reduction</small></div></div>
+          <div class="ds-option" onclick="selectStrategy(this,'urgent')"><div class="ds-radio"></div><div class="ds-text">Urgent Care Incentive<small>$0 copay · 18% ED reduction</small></div></div>
+          <div class="ds-option" onclick="selectStrategy(this,'telehealth')"><div class="ds-radio"></div><div class="ds-text">After-hours Telehealth<small>$5/member/month · 15% reduction</small></div></div>
+          <div class="ds-option" onclick="selectStrategy(this,'chw')"><div class="ds-radio"></div><div class="ds-text">CHW + Care Navigation<small>$32/member/month · 35% reduction</small></div></div>
+        </div>
+      </div>
+
+      <!-- Cost Impact Donut -->
+      <div class="card">
+        <h3>Cost Impact Breakdown <span class="card-badge" style="background:var(--pastel-green);color:var(--green);">Donut</span></h3>
+        <div class="chart-container"><canvas id="simDonut" width="380" height="240"></canvas></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Summary -->
+    <div>
+      <div class="sim-summary-panel">
+        <h3 style="font-size:15px;margin-bottom:16px;">Simulation Summary</h3>
+        <div class="sim-result"><div class="big-num" id="totalSavings">$2.41M</div><div class="big-label">Projected Annual Savings</div></div>
+
+        <div class="projection-grid">
+          <div class="proj-card"><div class="proj-period">1-Year ROI</div><div class="proj-val" style="color:var(--green);" id="roi1yr">$2.41M</div><div class="proj-detail" id="roi1yrDetail">Net of $680K cost</div></div>
+          <div class="proj-card"><div class="proj-period">3-Year ROI</div><div class="proj-val" style="color:var(--blue);" id="roi3yr">$8.2M</div><div class="proj-detail" id="roi3yrDetail">Cumulative</div></div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;"><span>Confidence</span><span id="confVal" style="color:var(--green);">82%</span></div>
+          <div class="confidence-bar"><div class="confidence-fill" id="confBar" style="width:82%;background:var(--green);"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);">Based on published evidence</div>
+        </div>
+
+        <div class="sim-breakdown">
+          <div class="sb-row"><span>PMPM Impact</span><strong id="pmpmDelta" style="color:var(--green);">-$13.52</strong></div>
+          <div class="sb-row"><span>Members Impacted</span><strong id="membersImpacted">8,420</strong></div>
+          <div class="sb-row"><span>Program Cost</span><strong id="programCost">$680K</strong></div>
+          <div class="sb-row"><span>Gross Savings</span><strong id="grossSavings" style="color:var(--green);">$3.09M</strong></div>
+          <div class="sb-row"><span>Net Savings</span><strong id="netSavings" style="color:var(--green);">$2.41M</strong></div>
+        </div>
+
+        <!-- DETAILED BREAKDOWN per scenario -->
+        <div class="breakdown-detail" id="breakdownDetail">
+          <h4>Savings by Intervention</h4>
+          <div id="breakdownRows"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <p style="font-size:11px;font-weight:600;margin-bottom:8px;">Key Assumptions</p>
+          <div class="assumption-grid">
+            <div class="assumption-item"><strong>BP savings:</strong> <span>$2,400/controlled (AHA 2023)</span></div>
+            <div class="assumption-item"><strong>DPP reduction:</strong> <span>58% T2D risk (CDC)</span></div>
+            <div class="assumption-item"><strong>GLP-1 offset:</strong> <span>$4,200 Rx vs $8,800 downstream</span></div>
+            <div class="assumption-item"><strong>ED diversion:</strong> <span>$1,800 avg avoidable cost</span></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-top:18px;font-size:13px;padding:12px 24px;" onclick="alert('Executive brief generated with simulation parameters.')">Generate Executive Brief</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- Chat FAB -->
+<button class="chat-fab" onclick="toggleChat()" id="chat-fab"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-panel-header"><div class="title"><div class="ai-badge">AI</div><div><h4>Insights Copilot</h4><div class="context">Context: ROI Simulator</div></div></div><button class="chat-panel-close" onclick="toggleChat()"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="welcome"><div class="welcome-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><p>Simulation Intelligence</p>
+      <div class="ai-category">📊 ROI Analysis</div>
+      <button class="suggestion-btn" onclick="simChat('What scenario has the best ROI?')">What scenario has the best ROI?</button>
+      <button class="suggestion-btn" onclick="simChat('How sensitive are savings to DPP completion?')">How sensitive are savings to DPP rate?</button>
+      <div class="ai-category">🔍 Deep Analysis</div>
+      <button class="suggestion-btn" onclick="simChat('Model GLP-1 total cost of care impact')">Model GLP-1 total cost of care</button>
+      <button class="suggestion-btn" onclick="simChat('What if we combine CHW with remote monitoring?')">Combine CHW + remote monitoring?</button>
+      <div class="ai-category">📋 Scenarios</div>
+      <button class="suggestion-btn" onclick="simChat('Compare all 4 scenarios head-to-head')">Compare all 4 scenarios head-to-head</button>
+      <button class="suggestion-btn" onclick="simChat('What is the break-even point for each program?')">Break-even point for each program?</button>
+    </div>
+  </div>
+  <div class="chat-input-area"><input type="text" placeholder="Ask about simulations..." id="chat-input" onkeydown="if(event.key==='Enter')simChat(this.value)"><button class="send" onclick="simChat(document.getElementById('chat-input').value)"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links"><a href="dashboard.html">Dashboard</a><a href="insights.html">Insights</a><a href="care-team.html">Care Team</a><a href="simulator.html">Simulator</a></div>
+  <p class="footer-text">AI-Powered Cardiometabolic Platform · Demo</p>
+</footer>
+
+<script src="charts.js"></script>
+<script>
+let currentStrategy = 'nurse';
+const strategyCosts = { nurse:8, urgent:0, telehealth:5, chw:32 };
+const strategyReduction = { nurse:22, urgent:18, telehealth:15, chw:35 };
+
+function setScenario(btn, type){
+  document.querySelectorAll('.scenario-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const all = type === 'all';
+  document.getElementById('secBP').style.display = (all||type==='bp') ? 'block' : 'none';
+  document.getElementById('secDPP').style.display = (all||type==='dpp') ? 'block' : 'none';
+  document.getElementById('secGLP1').style.display = (all||type==='glp1') ? 'block' : 'none';
+  document.getElementById('secED').style.display = (all||type==='ed') ? 'block' : 'none';
+  updateSim();
+}
+
+function selectStrategy(el, strategy){
+  document.querySelectorAll('.ds-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  currentStrategy = strategy;
+  updateSim();
+}
+
+function updateED(){
+  const v = document.getElementById('edSlider').value;
+  document.getElementById('edDivVal').textContent = v + '%';
+  document.getElementById('edProbVal').textContent = v + '%';
+  updateSim();
+}
+
+function updateSim(){
+  const bp = parseInt(document.getElementById('bpSlider').value);
+  const bpReach = parseInt(document.getElementById('bpReachSlider').value);
+  const dpp = parseInt(document.getElementById('dppSlider').value);
+  const dppComp = parseInt(document.getElementById('dppCompSlider').value);
+  const glp = parseInt(document.getElementById('glpSlider').value);
+  const glpAdh = parseInt(document.getElementById('glpAdhSlider').value);
+  const ed = parseInt(document.getElementById('edSlider').value);
+  const chw = document.getElementById('chwToggle').checked;
+  const rbpm = document.getElementById('rbpmToggle').checked;
+  const vdpp = document.getElementById('vdppToggle').checked;
+  const step = document.getElementById('stepToggle').checked;
+
+  document.getElementById('bpVal').textContent = bp+'%';
+  document.getElementById('bpReachVal').textContent = bpReach+'%';
+  document.getElementById('dppVal').textContent = dpp+'%';
+  document.getElementById('dppCompVal').textContent = dppComp+'%';
+  document.getElementById('glpVal').textContent = glp+'%';
+  document.getElementById('glpAdhVal').textContent = glpAdh+'%';
+
+  // BP
+  const bpEligible = 4218;
+  const bpImproved = Math.round(bpEligible * (bpReach/100) * ((bp-52)/100));
+  const bpSavings = bpImproved * 2400;
+  const bpCost = bpImproved * (chw?45*12:0) + bpImproved * (rbpm?12*12:0);
+  // DPP
+  const dppEligible = 2840;
+  const dppEnrolled = Math.round(dppEligible * (dpp/100));
+  const dppCompleted = Math.round(dppEnrolled * (dppComp/100));
+  const dppSavings = dppCompleted * 3200 * 0.58;
+  const dppCostPer = vdpp ? 350 : 500;
+  const dppCostTotal = dppEnrolled * dppCostPer;
+  // GLP-1
+  const glpEligible = 1800;
+  const glpCovered = Math.round(glpEligible * (glp/100));
+  const glpAdherent = Math.round(glpCovered * (glpAdh/100));
+  const glpNetSavings = glpAdherent * (8800-4200) * (step?0.85:1);
+  // ED
+  const edVisits = 1680;
+  const edDiverted = Math.round(edVisits * (ed/100) * (strategyReduction[currentStrategy]/100));
+  const edSavings = edDiverted * 1800;
+  const edCost = edVisits * strategyCosts[currentStrategy] * 12;
+
+  const totalGross = bpSavings + dppSavings + glpNetSavings + edSavings;
+  const totalCost = bpCost + dppCostTotal + edCost;
+  const totalNet = totalGross - totalCost;
+  const totalMembers = bpImproved + dppEnrolled + glpCovered + edDiverted;
+  const pmpm = totalNet > 0 ? -(totalNet / 14832 / 12) : 0;
+  const conf = Math.min(95, Math.max(45, 85 - Math.abs(bp-65)*0.4 - Math.abs(dpp-35)*0.3 + (chw?5:0) + (vdpp?3:0)));
+
+  const fmt = (n) => n >= 1000000 ? '$'+(n/1000000).toFixed(2)+'M' : '$'+Math.round(n/1000).toLocaleString()+'K';
+  document.getElementById('totalSavings').textContent = fmt(totalNet);
+  document.getElementById('roi1yr').textContent = fmt(totalNet);
+  document.getElementById('roi1yrDetail').textContent = 'Net of '+fmt(totalCost)+' cost';
+  document.getElementById('roi3yr').textContent = fmt(totalNet * 3.4);
+  document.getElementById('roi3yrDetail').textContent = 'Cumulative with improvement';
+  document.getElementById('confVal').textContent = Math.round(conf)+'%';
+  document.getElementById('confBar').style.width = conf+'%';
+  document.getElementById('confBar').style.background = conf>70?'var(--green)':conf>50?'var(--orange)':'var(--red)';
+  document.getElementById('pmpmDelta').textContent = pmpm<0 ? '-$'+Math.abs(pmpm).toFixed(2) : '$'+pmpm.toFixed(2);
+  document.getElementById('membersImpacted').textContent = totalMembers.toLocaleString();
+  document.getElementById('programCost').textContent = fmt(totalCost);
+  document.getElementById('grossSavings').textContent = fmt(totalGross);
+  document.getElementById('netSavings').textContent = fmt(totalNet);
+
+  // DETAILED BREAKDOWN
+  const maxSav = Math.max(bpSavings, dppSavings, glpNetSavings, edSavings, 1);
+  const breakdownItems = [
+    { name:'BP Control', gross: bpSavings, cost: bpCost, net: bpSavings-bpCost, members: bpImproved, color:'var(--blue)' },
+    { name:'DPP Program', gross: dppSavings, cost: dppCostTotal, net: dppSavings-dppCostTotal, members: dppEnrolled, color:'var(--green)' },
+    { name:'GLP-1 Net', gross: glpNetSavings, cost: 0, net: glpNetSavings, members: glpCovered, color:'var(--purple)' },
+    { name:'ED Diversion', gross: edSavings, cost: edCost, net: edSavings-edCost, members: edDiverted, color:'var(--orange)' }
+  ];
+
+  document.getElementById('breakdownRows').innerHTML = breakdownItems.map(b => `
+    <div class="bd-row">
+      <span style="font-weight:600;">${b.name}</span>
+      <span style="color:var(--text-muted);">${b.members.toLocaleString()} mbrs</span>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${Math.max(5,b.gross/maxSav*100)}%;background:${b.color};"></div></div>
+      <span style="font-weight:600;color:${b.net>0?'var(--green)':'var(--red)'};">${b.net>=0?'+':''}${fmt(b.net)}</span>
+    </div>
+  `).join('') + `<div class="bd-row" style="font-weight:700;border-top:2px solid var(--border);margin-top:4px;padding-top:8px;">
+    <span>TOTAL NET</span><span></span><span></span>
+    <span style="color:${totalNet>0?'var(--green)':'var(--red)'};">${fmt(totalNet)}</span>
+  </div>`;
+
+  // Donut
+  const H = window.HCharts;
+  if(H) H.drawSimDonut('simDonut', [
+    {label:'BP Control',value:Math.max(bpSavings,1),color:H.COLORS.blue},
+    {label:'DPP',value:Math.max(dppSavings,1),color:H.COLORS.green},
+    {label:'GLP-1',value:Math.max(glpNetSavings,1),color:H.COLORS.purple},
+    {label:'ED Diversion',value:Math.max(edSavings,1),color:H.COLORS.orange},
+    {label:'Program Cost',value:Math.max(totalCost,1),color:H.COLORS.red}
+  ], {value:Math.round((totalNet)/1000)+'K', label:'Net Savings'});
+}
+
+// Init
+setTimeout(updateSim, 200);
+
+// Chat
+function toggleChat(){document.getElementById('chat-panel').classList.toggle('open');document.getElementById('chat-fab').style.display=document.getElementById('chat-panel').classList.contains('open')?'none':'flex';}
+function simChat(q){
+  if(!q||!q.trim())return;const m=document.getElementById('chatMessages');const w=m.querySelector('.welcome');if(w)w.remove();
+  m.innerHTML+=`<div style="text-align:right;margin-bottom:12px;"><div style="display:inline-block;background:var(--pastel-blue);border:1px solid rgba(91,124,247,0.15);border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:13px;max-width:80%;">${q}</div></div>`;
+  m.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:12px;" id="typing"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;color:var(--text-muted);"><em>Running analysis...</em></div></div>`;
+  m.scrollTop=m.scrollHeight;document.getElementById('chat-input').value='';
+  setTimeout(()=>{
+    const t=document.getElementById('typing');if(t)t.remove();
+    m.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:12px;"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:13px;max-width:85%;line-height:1.6;"><strong>ROI Analysis:</strong> BP Control shows highest standalone ROI at 3.2:1 driven by 4,218 eligible members and $2,400/controlled savings (AHA evidence). DPP is 2.8:1 but sensitive to completion — below 45%, ROI drops to 2:1. GLP-1 has negative short-term ROI but positive 3-year trajectory. Recommend <strong>BP + DPP combined</strong> as Phase 1, GLP-1 expansion Phase 2.<br><br><button class="ai-drill-btn" onclick="simChat('What if completion drops to 40%?')">Sensitivity: 40% completion →</button> <button class="ai-drill-btn" onclick="simChat('Show 3-year GLP-1 trajectory')">GLP-1 3yr trajectory →</button></div></div>`;
+    m.scrollTop=m.scrollHeight;
+  },1400);
+}
+</script>
+</body>
+</html>

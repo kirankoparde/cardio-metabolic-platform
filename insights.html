@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Population Insights — CardioMetabolic Intelligence</title>
+<link rel="stylesheet" href="app.css">
+<style>
+/* ===== Insights-specific styles ===== */
+.stepper { display:flex; gap:0; margin-bottom:28px; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--surface); }
+.stepper-step { flex:1; padding:16px 20px; cursor:pointer; display:flex; align-items:center; gap:12px; border-right:1px solid var(--border); transition:all 0.2s; position:relative; }
+.stepper-step:last-child { border-right:none; }
+.stepper-step:hover { background:var(--pastel-blue); }
+.stepper-step.active { background:var(--pastel-blue); }
+.stepper-step.active::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--blue); }
+.step-num { width:32px; height:32px; border-radius:50%; background:var(--border); color:var(--text-muted); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:14px; flex-shrink:0; transition:all 0.2s; }
+.stepper-step.active .step-num { background:var(--blue); color:#fff; }
+.stepper-step.completed .step-num { background:var(--green); color:#fff; }
+.step-info { flex:1; }
+.step-title { font-family:var(--font-display); font-size:13px; font-weight:700; }
+.step-sub { font-size:11px; color:var(--text-muted); }
+.step-panel { display:none; }
+.step-panel.active { display:block; }
+
+/* Nugget card */
+.nugget { background:linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple)); border:1px solid rgba(91,124,247,0.15); border-radius:var(--radius); padding:20px 24px; margin-bottom:24px; display:flex; align-items:center; gap:16px; }
+.nugget-icon { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, var(--blue), var(--purple)); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.nugget-text { flex:1; }
+.nugget-text strong { font-family:var(--font-display); font-size:14px; display:block; margin-bottom:2px; }
+.nugget-text span { font-size:12px; color:var(--text-muted); line-height:1.5; }
+
+/* Cluster grid */
+.cluster-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+.cluster-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; transition:all 0.2s; cursor:pointer; position:relative; overflow:hidden; }
+.cluster-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); border-color:var(--blue); }
+.cluster-card.selected { border-color:var(--blue); box-shadow:0 0 0 3px rgba(91,124,247,0.1); }
+.cluster-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.cluster-name { font-family:var(--font-display); font-size:14px; font-weight:700; }
+.cluster-id { font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; }
+.cluster-members { font-size:22px; font-weight:700; font-family:var(--font-display); margin-bottom:4px; }
+.cluster-desc { font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:12px; }
+.cluster-stats { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.cluster-stat { font-size:10px; padding:3px 8px; border-radius:20px; font-weight:600; }
+.cluster-spark { height:36px; }
+
+/* Trend cards */
+.trend-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; }
+.trend-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
+.trend-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.trend-title { font-family:var(--font-display); font-size:13px; font-weight:700; }
+.trend-badge { font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px; }
+.trend-val { font-size:11px; color:var(--text-muted); margin-bottom:10px; line-height:1.5; }
+
+/* Model cards */
+.model-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+.model-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; text-align:center; }
+.model-metric { font-family:var(--font-display); font-size:28px; font-weight:700; }
+.model-label { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.model-bar { height:4px; background:var(--border); border-radius:2px; margin-top:8px; overflow:hidden; }
+.model-bar-fill { height:100%; border-radius:2px; }
+
+/* Detail panel */
+.detail-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-top:20px; display:none; }
+.detail-panel.visible { display:block; animation:slideUp 0.3s ease; }
+@keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.detail-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.detail-close { width:28px; height:28px; border-radius:50%; background:var(--bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); }
+.detail-close:hover { background:var(--pastel-red); color:var(--red); }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.detail-stat-box { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-xs); padding:14px; text-align:center; }
+.detail-stat-box .ds-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.3px; }
+.detail-stat-box .ds-val { font-family:var(--font-display); font-size:20px; font-weight:700; }
+.detail-charts { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.care-gap-list { list-style:none; padding:0; }
+.care-gap-list li { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #F5F5FA; font-size:12px; }
+.care-gap-list li:last-child { border:none; }
+.narrative-box { background:linear-gradient(135deg, var(--pastel-blue), var(--pastel-purple)); border:1px solid rgba(91,124,247,0.15); border-radius:var(--radius-sm); padding:16px; font-size:12px; line-height:1.7; color:var(--text); }
+.narrative-box strong { color:var(--blue); }
+.sankey-caption { font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-brand"><span class="topbar-logo">CardioMetabolic</span><span class="topbar-product">Intelligence</span></div>
+  <div class="topbar-right">
+    <a href="#" class="topbar-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notifications</a>
+    <div class="topbar-user"><div class="topbar-avatar">PA</div>Analyst</div>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <a href="index.html" class="sidebar-icon" title="Home"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+  <a href="dashboard.html" class="sidebar-icon" title="Dashboard"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></a>
+  <a href="insights.html" class="sidebar-icon active" title="Insights"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></a>
+  <a href="care-team.html" class="sidebar-icon" title="Care Team"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></a>
+  <div class="sidebar-divider"></div>
+  <a href="simulator.html" class="sidebar-icon" title="ROI Simulator"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852 1.003 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.402-1.51 1z"/></svg></a>
+</nav>
+
+<div class="main-content">
+<div class="page-shell">
+<div class="wrap">
+
+  <!-- Page Title -->
+  <div class="page-title-row">
+    <div><h1>Population Insights</h1><p class="subtitle">AI segmentation, trend detection, cohort discovery</p></div>
+    <button class="btn-outline" style="padding:8px 18px;font-size:12px;" onclick="window.print()">Export Report</button>
+  </div>
+
+  <!-- 3-Step Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="stepper-step active" onclick="goStep(1)" data-step="1">
+      <div class="step-num">1</div>
+      <div class="step-info"><div class="step-title">AI Segmentation</div><div class="step-sub">6 auto-discovered clusters</div></div>
+    </div>
+    <div class="stepper-step" onclick="goStep(2)" data-step="2">
+      <div class="step-num">2</div>
+      <div class="step-info"><div class="step-title">Trend Detection</div><div class="step-sub">Emerging patterns</div></div>
+    </div>
+    <div class="stepper-step" onclick="goStep(3)" data-step="3">
+      <div class="step-num">3</div>
+      <div class="step-info"><div class="step-title">Deep Dive</div><div class="step-sub">Cluster exploration</div></div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- STEP 1: AI Segmentation                     -->
+  <!-- ============================================ -->
+  <div class="step-panel active" id="panel1">
+
+    <!-- Intro nugget -->
+    <div class="nugget">
+      <div class="nugget-icon">
+        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="nugget-text">
+        <strong>AI has discovered 6 distinct population clusters</strong>
+        <span>Using unsupervised machine learning on 14,832 members across 47 health features, the algorithm identified natural groupings based on clinical trajectories, utilization patterns, and social determinants. Each cluster represents a unique intervention opportunity.</span>
+      </div>
+    </div>
+
+    <!-- 6 Cluster Cards -->
+    <div class="cluster-grid" id="clusterGrid">
+      <!-- C1 -->
+      <div class="cluster-card" data-cluster="0">
+        <div class="cluster-header">
+          <div class="cluster-name">Rising Metabolic Syndrome</div>
+          <span class="cluster-id" style="background:var(--pastel-orange);color:var(--orange);">C1</span>
+        </div>
+        <div class="cluster-members" style="color:var(--orange);">3,240</div>
+        <div class="cluster-desc">Members with emerging metabolic markers trending toward full syndrome. Highest conversion risk within 12 months without intervention.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-orange);color:var(--orange);">Avg A1c 6.2</span>
+          <span class="cluster-stat" style="background:var(--pastel-orange);color:var(--orange);">BMI 31.4</span>
+          <span class="cluster-stat" style="background:var(--pastel-red);color:var(--red);">PMPM $342</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark1" width="200" height="36"></canvas></div>
+      </div>
+      <!-- C2 -->
+      <div class="cluster-card" data-cluster="1">
+        <div class="cluster-header">
+          <div class="cluster-name">HTN + Obesity Dual Burden</div>
+          <span class="cluster-id" style="background:var(--pastel-blue);color:var(--blue);">C2</span>
+        </div>
+        <div class="cluster-members" style="color:var(--blue);">2,860</div>
+        <div class="cluster-desc">Concurrent hypertension and obesity with elevated cardiovascular risk. Medication optimization and lifestyle programs are primary levers.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-blue);color:var(--blue);">BP 148/92</span>
+          <span class="cluster-stat" style="background:var(--pastel-blue);color:var(--blue);">BMI 34.8</span>
+          <span class="cluster-stat" style="background:var(--pastel-red);color:var(--red);">PMPM $410</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark2" width="200" height="36"></canvas></div>
+      </div>
+      <!-- C3 -->
+      <div class="cluster-card" data-cluster="2">
+        <div class="cluster-header">
+          <div class="cluster-name">Controlled Diabetes</div>
+          <span class="cluster-id" style="background:var(--pastel-green);color:var(--green);">C3</span>
+        </div>
+        <div class="cluster-members" style="color:var(--green);">2,480</div>
+        <div class="cluster-desc">Well-managed diabetic population with good adherence. Focus on maintaining control and preventing complications through continued engagement.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">A1c 6.8</span>
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">PDC 84%</span>
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">PMPM $195</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark3" width="200" height="36"></canvas></div>
+      </div>
+      <!-- C4 -->
+      <div class="cluster-card" data-cluster="3">
+        <div class="cluster-header">
+          <div class="cluster-name">Multi-Chronic Complex</div>
+          <span class="cluster-id" style="background:var(--pastel-red);color:var(--red);">C4</span>
+        </div>
+        <div class="cluster-members" style="color:var(--red);">1,620</div>
+        <div class="cluster-desc">High-acuity members with 3+ chronic conditions, frequent utilization, and polypharmacy. Require intensive care coordination and management.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-red);color:var(--red);">3.4 Conditions</span>
+          <span class="cluster-stat" style="background:var(--pastel-red);color:var(--red);">8.2 Rx/mo</span>
+          <span class="cluster-stat" style="background:var(--pastel-red);color:var(--red);">PMPM $892</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark4" width="200" height="36"></canvas></div>
+      </div>
+      <!-- C5 -->
+      <div class="cluster-card" data-cluster="4">
+        <div class="cluster-header">
+          <div class="cluster-name">Young Pre-Diabetic</div>
+          <span class="cluster-id" style="background:var(--pastel-purple);color:var(--purple);">C5</span>
+        </div>
+        <div class="cluster-members" style="color:var(--purple);">2,890</div>
+        <div class="cluster-desc">Members aged 25-44 with pre-diabetic markers and sedentary lifestyle patterns. Highest ROI potential through DPP enrollment and digital engagement.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-purple);color:var(--purple);">A1c 5.9</span>
+          <span class="cluster-stat" style="background:var(--pastel-purple);color:var(--purple);">Avg Age 36</span>
+          <span class="cluster-stat" style="background:var(--pastel-orange);color:var(--orange);">PMPM $178</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark5" width="200" height="36"></canvas></div>
+      </div>
+      <!-- C6 -->
+      <div class="cluster-card" data-cluster="5">
+        <div class="cluster-header">
+          <div class="cluster-name">Stable Managed</div>
+          <span class="cluster-id" style="background:var(--pastel-green);color:var(--green);">C6</span>
+        </div>
+        <div class="cluster-members" style="color:var(--green);">1,742</div>
+        <div class="cluster-desc">Low-risk members with stable chronic conditions, high engagement, and preventive care compliance. Maintenance monitoring recommended.</div>
+        <div class="cluster-stats">
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">Risk 12%</span>
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">PDC 91%</span>
+          <span class="cluster-stat" style="background:var(--pastel-green);color:var(--green);">PMPM $125</span>
+        </div>
+        <div class="cluster-spark chart-container"><canvas id="spark6" width="200" height="36"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Sankey: Population Flow -->
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Population Risk Flow <span class="card-badge" style="background:var(--pastel-purple);color:var(--purple);">4-Column Sankey</span></h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">Hover over nodes and flows to see member counts. Traces the journey from risk factors through condition stages to interventions and outcomes.</p>
+      <div class="chart-container" style="overflow-x:auto;">
+        <canvas id="insightSankey" width="900" height="380"></canvas>
+      </div>
+      <div class="sankey-tooltip" id="sankeyTooltip"></div>
+      <p class="sankey-caption">Risk Factor &rarr; Condition Stage &rarr; Intervention Type &rarr; 12-Month Outcome. Data reflects the most recent scoring cycle across 14,832 members.</p>
+    </div>
+
+    <!-- Interactive Cohort Cost Composition -->
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Cohort Cost Composition <span class="card-badge" style="background:var(--pastel-orange);color:var(--orange);">Interactive</span></h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">Click any cluster bar to see detailed cost breakdown and intervention recommendations below.</p>
+      <div class="chart-container">
+        <canvas id="cohortBars" width="900" height="280"></canvas>
+      </div>
+    </div>
+
+    <!-- Cohort Detail Panel (shows on bar click) -->
+    <div class="detail-panel" id="cohortDetail">
+      <div class="detail-header">
+        <div>
+          <h3 id="cohortDetailTitle" style="font-size:16px;margin-bottom:0;">Select a cluster above</h3>
+          <span id="cohortDetailSub" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <button class="detail-close" onclick="document.getElementById('cohortDetail').classList.remove('visible')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="detail-grid" id="cohortDetailStats"></div>
+      <div class="narrative-box" id="cohortDetailNarrative"></div>
+    </div>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- STEP 2: Trend Detection                     -->
+  <!-- ============================================ -->
+  <div class="step-panel" id="panel2">
+
+    <!-- Intro nugget -->
+    <div class="nugget">
+      <div class="nugget-icon">
+        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="nugget-text">
+        <strong>Monitoring 47 health signals weekly</strong>
+        <span>The trend engine continuously scans clinical, financial, and utilization data streams. Below are the 4 most significant signals detected this period, plus model performance health checks.</span>
+      </div>
+    </div>
+
+    <!-- 4 Trend Cards -->
+    <div class="trend-grid">
+      <!-- Trend 1 -->
+      <div class="trend-card">
+        <div class="trend-header">
+          <div class="trend-title">GLP-1 Rx Spend Acceleration</div>
+          <span class="trend-badge" style="background:var(--pastel-red);color:var(--red);">&#8593; Alert</span>
+        </div>
+        <div class="trend-val">GLP-1 spend increased <strong style="color:var(--red);">34% QoQ</strong>, driven by semaglutide uptake across 2,180 members. Projected to reach $8.2M annualized if trajectory continues. Net cost impact analysis recommended.</div>
+        <div class="chart-container"><canvas id="trendSpark1" width="300" height="48"></canvas></div>
+      </div>
+      <!-- Trend 2 -->
+      <div class="trend-card">
+        <div class="trend-header">
+          <div class="trend-title">Rising-Risk Pool Expansion</div>
+          <span class="trend-badge" style="background:var(--pastel-orange);color:var(--orange);">&#8593; Watch</span>
+        </div>
+        <div class="trend-val">The rising-risk cohort grew by <strong style="color:var(--orange);">312 members</strong> (+4.5%) this quarter. Primary drivers: new pre-diabetes diagnoses and BMI increases among employer-sponsored members under age 45.</div>
+        <div class="chart-container"><canvas id="trendSpark2" width="300" height="48"></canvas></div>
+      </div>
+      <!-- Trend 3 -->
+      <div class="trend-card">
+        <div class="trend-header">
+          <div class="trend-title">ED Utilization Declining</div>
+          <span class="trend-badge" style="background:var(--pastel-green);color:var(--green);">&#8595; Positive</span>
+        </div>
+        <div class="trend-val">Avoidable ED visits decreased <strong style="color:var(--green);">15% vs. prior quarter</strong>. Attributed to care navigation program expansion into 12 additional counties and extended after-hours telehealth access.</div>
+        <div class="chart-container"><canvas id="trendSpark3" width="300" height="48"></canvas></div>
+      </div>
+      <!-- Trend 4 -->
+      <div class="trend-card">
+        <div class="trend-header">
+          <div class="trend-title">DPP Completion Improving</div>
+          <span class="trend-badge" style="background:var(--pastel-green);color:var(--green);">&#8595; Positive</span>
+        </div>
+        <div class="trend-val">DPP 12-month completion rate rose to <strong style="color:var(--green);">58% (from 41%)</strong>. Virtual DPP option introduced in Q2 accounts for 62% of new completions. Scaling digital option projected to save $340K annually.</div>
+        <div class="chart-container"><canvas id="trendSpark4" width="300" height="48"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Model Performance -->
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Model Performance Monitoring <span class="card-badge" style="background:var(--pastel-green);color:var(--green);">All Healthy</span></h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:16px;">Continuous monitoring of model accuracy, stability, and data quality to ensure reliable population insights.</p>
+      <div class="model-grid">
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--blue);">0.847</div>
+          <div class="model-label">Risk Prediction AUC-ROC</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:84.7%;background:var(--blue);"></div></div>
+        </div>
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--purple);">0.72</div>
+          <div class="model-label">Cluster Stability (Silhouette)</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:72%;background:var(--purple);"></div></div>
+        </div>
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--green);">98%</div>
+          <div class="model-label">Data Freshness</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:98%;background:var(--green);"></div></div>
+        </div>
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--green);">0.03</div>
+          <div class="model-label">Feature Drift (PSI)</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:3%;background:var(--green);"></div></div>
+        </div>
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--blue);">14,832</div>
+          <div class="model-label">Members Scored</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:100%;background:var(--blue);"></div></div>
+        </div>
+        <div class="model-card">
+          <div class="model-metric" style="color:var(--green);">94%</div>
+          <div class="model-label">Care Gap Detection Rate</div>
+          <div class="model-bar"><div class="model-bar-fill" style="width:94%;background:var(--green);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- STEP 3: Deep Dive                           -->
+  <!-- ============================================ -->
+  <div class="step-panel" id="panel3">
+
+    <div class="nugget">
+      <div class="nugget-icon">
+        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </div>
+      <div class="nugget-text">
+        <strong>Select a cluster to explore in depth</strong>
+        <span>Click any cluster card below to view its condition burden radar, PMPM trend over time, cost distribution, care gaps, and an AI-generated narrative summary.</span>
+      </div>
+    </div>
+
+    <!-- Clickable cluster cards -->
+    <div class="cluster-grid" id="deepDiveGrid">
+      <div class="cluster-card" onclick="showDeepDive(0)">
+        <div class="cluster-header"><div class="cluster-name">C1: Rising Metabolic Syndrome</div><span class="cluster-id" style="background:var(--pastel-orange);color:var(--orange);">3,240</span></div>
+        <div class="cluster-desc">Emerging metabolic markers with highest conversion risk</div>
+      </div>
+      <div class="cluster-card" onclick="showDeepDive(1)">
+        <div class="cluster-header"><div class="cluster-name">C2: HTN + Obesity Dual Burden</div><span class="cluster-id" style="background:var(--pastel-blue);color:var(--blue);">2,860</span></div>
+        <div class="cluster-desc">Concurrent hypertension and obesity with elevated CV risk</div>
+      </div>
+      <div class="cluster-card" onclick="showDeepDive(2)">
+        <div class="cluster-header"><div class="cluster-name">C3: Controlled Diabetes</div><span class="cluster-id" style="background:var(--pastel-green);color:var(--green);">2,480</span></div>
+        <div class="cluster-desc">Well-managed diabetic population with strong adherence</div>
+      </div>
+      <div class="cluster-card" onclick="showDeepDive(3)">
+        <div class="cluster-header"><div class="cluster-name">C4: Multi-Chronic Complex</div><span class="cluster-id" style="background:var(--pastel-red);color:var(--red);">1,620</span></div>
+        <div class="cluster-desc">3+ chronic conditions with frequent utilization</div>
+      </div>
+      <div class="cluster-card" onclick="showDeepDive(4)">
+        <div class="cluster-header"><div class="cluster-name">C5: Young Pre-Diabetic</div><span class="cluster-id" style="background:var(--pastel-purple);color:var(--purple);">2,890</span></div>
+        <div class="cluster-desc">Ages 25-44 with pre-diabetic markers and highest ROI potential</div>
+      </div>
+      <div class="cluster-card" onclick="showDeepDive(5)">
+        <div class="cluster-header"><div class="cluster-name">C6: Stable Managed</div><span class="cluster-id" style="background:var(--pastel-green);color:var(--green);">1,742</span></div>
+        <div class="cluster-desc">Low-risk, high-engagement maintenance population</div>
+      </div>
+    </div>
+
+    <!-- Deep Dive Detail -->
+    <div class="detail-panel" id="deepDiveDetail">
+      <div class="detail-header">
+        <div>
+          <h3 id="ddTitle" style="font-size:16px;margin-bottom:2px;"></h3>
+          <span id="ddSub" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <button class="detail-close" onclick="document.getElementById('deepDiveDetail').classList.remove('visible')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="detail-grid" id="ddStats"></div>
+      <div class="detail-charts">
+        <div>
+          <h4 style="font-size:12px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px;color:var(--text-muted);">Condition Burden</h4>
+          <div class="chart-container"><canvas id="ddRadar" width="300" height="220"></canvas></div>
+        </div>
+        <div>
+          <h4 style="font-size:12px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px;color:var(--text-muted);">PMPM Trend (8mo)</h4>
+          <div class="chart-container"><canvas id="ddTrend" width="300" height="220"></canvas></div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <h4 style="font-size:12px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px;color:var(--text-muted);">Care Gaps</h4>
+        <ul class="care-gap-list" id="ddGaps"></ul>
+      </div>
+      <div>
+        <h4 style="font-size:12px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px;color:var(--text-muted);">AI Narrative</h4>
+        <div class="narrative-box" id="ddNarrative"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="insights.html">Insights</a>
+    <a href="care-team.html">Care Team</a>
+    <a href="simulator.html">Simulator</a>
+  </div>
+  <p class="footer-text">AI-Powered Cardiometabolic Population Health Platform &middot; Demo Environment</p>
+</footer>
+
+<!-- Chat FAB -->
+<button class="chat-fab" onclick="toggleChat()" id="chat-fab"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-panel-header">
+    <div class="title">
+      <div class="ai-badge">AI</div>
+      <div><h4>Insights Copilot</h4><div class="context">Context: Population Insights</div></div>
+    </div>
+    <button class="chat-panel-close" onclick="toggleChat()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="welcome">
+      <div class="welcome-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <p>Population Insights Intelligence</p>
+      <div class="ai-category">Segmentation</div>
+      <button class="suggestion-btn" onclick="simChat('Most cost-effective cluster to target?')">Most cost-effective cluster to target?</button>
+      <button class="suggestion-btn" onclick="simChat('Why is rising-risk pool expanding?')">Why is rising-risk pool expanding?</button>
+      <div class="ai-category">Comparison</div>
+      <button class="suggestion-btn" onclick="simChat('Compare Cluster 1 vs Cluster 4')">Compare Cluster 1 vs Cluster 4</button>
+      <button class="suggestion-btn" onclick="simChat('What interventions work for pre-diabetic young adults?')">What interventions work for pre-diabetic young adults?</button>
+      <div class="ai-category">Cost Analysis</div>
+      <button class="suggestion-btn" onclick="simChat('Show GLP-1 cost-effectiveness analysis')">Show GLP-1 cost-effectiveness analysis</button>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" placeholder="Ask about population insights..." id="chat-input" onkeydown="if(event.key==='Enter')simChat(this.value)">
+    <button class="send" onclick="simChat(document.getElementById('chat-input').value)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script src="charts.js"></script>
+<script>
+// ===== STEPPER =====
+function goStep(n) {
+  document.querySelectorAll('.stepper-step').forEach(s => {
+    const sn = parseInt(s.dataset.step);
+    s.classList.remove('active','completed');
+    if (sn === n) s.classList.add('active');
+    else if (sn < n) s.classList.add('completed');
+  });
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('panel' + n);
+  if (target) target.classList.add('active');
+}
+
+// ===== CLUSTER DATA =====
+const clusters = [
+  {
+    name: 'Rising Metabolic Syndrome', id: 'C1', members: 3240, pmpm: '$342', color: '#F5A623',
+    stats: { avgA1c: '6.2', avgBMI: '31.4', bpControl: '48%', edRate: '18%' },
+    pmpmTrend: [298, 310, 318, 325, 334, 338, 340, 342],
+    radar: [65, 48, 72, 80, 22, 15],
+    gaps: [
+      { name: 'A1c Screening Overdue', pct: '42%', severity: 'orange' },
+      { name: 'DPP Not Enrolled', pct: '88%', severity: 'red' },
+      { name: 'BMI Follow-up Missing', pct: '35%', severity: 'orange' },
+      { name: 'Lipid Panel Overdue', pct: '28%', severity: 'blue' }
+    ],
+    narrative: 'This cluster represents the <strong>highest conversion risk</strong> in the population. Without intervention, modeling projects 38% of these members will develop full metabolic syndrome within 12 months, increasing PMPM by an estimated $180. <strong>DPP enrollment</strong> is the primary lever: current enrollment sits at just 12%. Scaling to 50% enrollment could prevent 420 conversions and save $1.2M annually. Digital DPP options show 2.3x higher completion rates in this demographic. <strong>Recommended action:</strong> Prioritize automated DPP outreach and pair with lifestyle coaching referrals.'
+  },
+  {
+    name: 'HTN + Obesity Dual Burden', id: 'C2', members: 2860, pmpm: '$410', color: '#5B7CF7',
+    stats: { avgBP: '148/92', avgBMI: '34.8', bpControl: '34%', edRate: '24%' },
+    pmpmTrend: [380, 392, 398, 405, 412, 418, 415, 410],
+    radar: [42, 90, 55, 88, 32, 28],
+    gaps: [
+      { name: 'BP Uncontrolled >140/90', pct: '66%', severity: 'red' },
+      { name: 'Statin Non-Adherent', pct: '34%', severity: 'orange' },
+      { name: 'Weight Management Referral', pct: '72%', severity: 'red' },
+      { name: 'Annual Eye Exam', pct: '22%', severity: 'blue' }
+    ],
+    narrative: 'The dual burden of <strong>hypertension and obesity</strong> makes this cluster a priority for medication optimization. BP control rate of 34% is well below the 70% target. Members in this cluster have <strong>2.4x the ED utilization</strong> of controlled populations. Medication titration combined with remote BP monitoring has shown 22% improvement in similar populations. <strong>GLP-1 therapy</strong> may address both conditions simultaneously: early data shows 12% weight reduction and 8mmHg systolic BP decrease. <strong>Recommended action:</strong> Deploy pharmacist-led med optimization and evaluate GLP-1 eligibility.'
+  },
+  {
+    name: 'Controlled Diabetes', id: 'C3', members: 2480, pmpm: '$195', color: '#3EBD8C',
+    stats: { avgA1c: '6.8', pdcRate: '84%', bpControl: '68%', edRate: '8%' },
+    pmpmTrend: [210, 205, 200, 198, 196, 195, 194, 195],
+    radar: [82, 45, 40, 48, 18, 12],
+    gaps: [
+      { name: 'Annual Eye Exam Overdue', pct: '18%', severity: 'blue' },
+      { name: 'Foot Exam Missing', pct: '24%', severity: 'blue' },
+      { name: 'Kidney Function Test', pct: '14%', severity: 'blue' },
+      { name: 'Flu Vaccination', pct: '32%', severity: 'orange' }
+    ],
+    narrative: 'This is the <strong>success story</strong> cluster. Consistent engagement and adherence have driven PMPM down 7% over 8 months. The focus here is <strong>maintenance and prevention</strong>: ensuring preventive screenings stay current and early detection of any complications. 84% medication adherence (PDC) is above the 80% quality threshold. <strong>Risk:</strong> 8% of this cluster shows early signs of A1c creep above 7.5 and should be flagged for proactive outreach. <strong>Recommended action:</strong> Maintain current engagement cadence, automate preventive care reminders, and flag A1c trending members.'
+  },
+  {
+    name: 'Multi-Chronic Complex', id: 'C4', members: 1620, pmpm: '$892', color: '#F06060',
+    stats: { avgConditions: '3.4', rxPerMonth: '8.2', bpControl: '28%', edRate: '42%' },
+    pmpmTrend: [845, 860, 875, 882, 888, 895, 890, 892],
+    radar: [88, 85, 78, 72, 68, 62],
+    gaps: [
+      { name: 'Med Reconciliation Overdue', pct: '48%', severity: 'red' },
+      { name: 'CHF Follow-up Missed', pct: '35%', severity: 'red' },
+      { name: 'BP Severely Uncontrolled', pct: '72%', severity: 'red' },
+      { name: 'Specialist Coordination Gap', pct: '58%', severity: 'red' }
+    ],
+    narrative: 'The <strong>most resource-intensive</strong> cluster at $892 PMPM, driven by frequent inpatient stays (3.2 admits/year) and polypharmacy (8.2 Rx/month). These 1,620 members account for <strong>22% of total population spend</strong> despite being 11% of membership. Med reconciliation gaps at 48% contribute to adverse drug events. <strong>Care coordination</strong> is essential: members with assigned care navigators show 28% fewer readmissions. <strong>Recommended action:</strong> Assign dedicated care navigators, implement weekly med reconciliation check-ins, and prioritize CHF transition-of-care protocols.'
+  },
+  {
+    name: 'Young Pre-Diabetic', id: 'C5', members: 2890, pmpm: '$178', color: '#9B7BF7',
+    stats: { avgA1c: '5.9', avgAge: '36', bpControl: '72%', edRate: '6%' },
+    pmpmTrend: [155, 160, 165, 168, 172, 175, 177, 178],
+    radar: [55, 28, 35, 65, 12, 8],
+    gaps: [
+      { name: 'DPP Not Enrolled', pct: '91%', severity: 'red' },
+      { name: 'Annual Physical Overdue', pct: '38%', severity: 'orange' },
+      { name: 'Lifestyle Assessment Missing', pct: '62%', severity: 'orange' },
+      { name: 'Digital Health Opt-in', pct: '78%', severity: 'blue' }
+    ],
+    narrative: 'This cluster offers the <strong>highest ROI potential</strong> in the population. Young adults (avg age 36) with pre-diabetic markers are highly responsive to lifestyle interventions. Only 9% are currently enrolled in DPP despite 91% eligibility. <strong>Digital engagement</strong> is key: this demographic shows 3.1x higher completion rates with virtual DPP versus in-person. Preventing diabetes conversion saves an estimated $4,200/member/year. At current size, <strong>converting 40% to DPP could save $2.1M over 3 years</strong>. <strong>Recommended action:</strong> Launch targeted digital DPP campaign, integrate with wearable data, and deploy gamified engagement strategies.'
+  },
+  {
+    name: 'Stable Managed', id: 'C6', members: 1742, pmpm: '$125', color: '#3EBD8C',
+    stats: { riskScore: '12%', pdcRate: '91%', bpControl: '78%', edRate: '4%' },
+    pmpmTrend: [135, 132, 130, 128, 127, 126, 125, 125],
+    radar: [30, 22, 25, 28, 8, 5],
+    gaps: [
+      { name: 'Preventive Screening', pct: '12%', severity: 'blue' },
+      { name: 'Annual Wellness Visit', pct: '18%', severity: 'blue' },
+      { name: 'Flu Vaccination', pct: '28%', severity: 'blue' },
+      { name: 'Colorectal Screening', pct: '15%', severity: 'blue' }
+    ],
+    narrative: 'The <strong>lowest-risk cluster</strong> with excellent engagement metrics. 91% medication adherence and 78% BP control exceed all quality benchmarks. PMPM has stabilized at $125, the lowest in the population. <strong>Key strategy:</strong> maintain current level of care while ensuring preventive milestones are met. Monitor for any risk score increases that could indicate early decompensation. <strong>2% of this cluster</strong> has shown subtle A1c elevation in the last 3 months and should be reclassified if trends continue. <strong>Recommended action:</strong> Automated preventive care reminders, annual wellness visit outreach, and quarterly risk score surveillance.'
+  }
+];
+
+// ===== COHORT BAR DATA =====
+const cohortBarData = [
+  { label: 'C1: Rising Metabolic',    segments: [120, 82, 68, 42, 30], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] },
+  { label: 'C2: HTN + Obesity',       segments: [98, 105, 92, 68, 47], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] },
+  { label: 'C3: Controlled Diabetes',  segments: [52, 48, 38, 35, 22], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] },
+  { label: 'C4: Multi-Chronic',        segments: [280, 210, 185, 120, 97], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] },
+  { label: 'C5: Young Pre-Diabetic',   segments: [42, 55, 38, 28, 15], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] },
+  { label: 'C6: Stable Managed',       segments: [35, 30, 25, 22, 13], colors: ['#5B7CF7','#9B7BF7','#F5A623','#3EBD8C','#F06060'] }
+];
+
+// Labels for cost composition
+const costLabels = ['Inpatient', 'Pharmacy', 'Specialist', 'Primary Care', 'ED'];
+
+function showCohortDetail(rowIdx) {
+  const c = clusters[rowIdx];
+  const panel = document.getElementById('cohortDetail');
+  document.getElementById('cohortDetailTitle').textContent = c.id + ': ' + c.name;
+  document.getElementById('cohortDetailSub').textContent = c.members.toLocaleString() + ' members | ' + c.pmpm + ' PMPM';
+
+  const segs = cohortBarData[rowIdx].segments;
+  const total = segs.reduce((s,v) => s + v, 0);
+  document.getElementById('cohortDetailStats').innerHTML =
+    costLabels.map((lbl, i) => `
+      <div class="detail-stat-box">
+        <div class="ds-label">${lbl}</div>
+        <div class="ds-val" style="color:${cohortBarData[rowIdx].colors[i]};">$${segs[i]}</div>
+        <div style="font-size:10px;color:var(--text-muted);">${Math.round(segs[i]/total*100)}% of PMPM</div>
+      </div>
+    `).join('');
+
+  document.getElementById('cohortDetailNarrative').innerHTML =
+    '<strong>Cost Profile:</strong> ' + c.name + ' shows ' +
+    (segs[0] > 150 ? 'heavy inpatient utilization driving the majority of spend. ' : 'moderate inpatient costs with distributed spend. ') +
+    'Pharmacy accounts for ' + Math.round(segs[1]/total*100) + '% of PMPM. ' +
+    'Top intervention target: ' + (c.gaps[0] ? c.gaps[0].name + ' (' + c.gaps[0].pct + ' gap rate).' : 'adherence improvement.');
+
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ===== DEEP DIVE =====
+function showDeepDive(idx) {
+  const c = clusters[idx];
+  const panel = document.getElementById('deepDiveDetail');
+  document.getElementById('ddTitle').textContent = c.id + ': ' + c.name;
+  document.getElementById('ddSub').textContent = c.members.toLocaleString() + ' members | ' + c.pmpm + ' PMPM | ' + (c.stats.edRate || c.stats.riskScore || '') + ' ED Rate';
+
+  // Stats
+  const statKeys = Object.entries(c.stats);
+  document.getElementById('ddStats').innerHTML = statKeys.map(([k,v]) => {
+    const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+    return `<div class="detail-stat-box"><div class="ds-label">${label}</div><div class="ds-val">${v}</div></div>`;
+  }).join('');
+
+  // Care gaps
+  document.getElementById('ddGaps').innerHTML = c.gaps.map(g =>
+    `<li><span>${g.name}</span><span style="font-weight:600;color:var(--${g.severity});">${g.pct}</span></li>`
+  ).join('');
+
+  // Narrative
+  document.getElementById('ddNarrative').innerHTML = c.narrative;
+
+  // Highlight selected card
+  document.querySelectorAll('#deepDiveGrid .cluster-card').forEach((card, i) => {
+    card.classList.toggle('selected', i === idx);
+  });
+
+  panel.classList.add('visible');
+
+  // Draw charts
+  setTimeout(() => {
+    const H = window.HCharts;
+    if (!H) return;
+    H.drawRadar('ddRadar', {
+      labels: ['Diabetes','HTN','Dyslipidemia','Obesity','CKD','Heart Failure'],
+      datasets: [
+        { label: c.id, values: c.radar, color: c.color },
+        { label: 'Population Avg', values: [55,58,50,60,28,20], color: '#EAECF4' }
+      ]
+    });
+    H.drawArea('ddTrend', {
+      labels: ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'],
+      series: [{ label: 'PMPM', values: c.pmpmTrend, color: c.color }]
+    });
+  }, 50);
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ===== CHAT =====
+function toggleChat() {
+  document.getElementById('chat-panel').classList.toggle('open');
+  document.getElementById('chat-fab').style.display = document.getElementById('chat-panel').classList.contains('open') ? 'none' : 'flex';
+}
+
+const insightResponses = {
+  'cost-effective': {
+    text: '<strong>Most Cost-Effective Cluster to Target:</strong><br><br><strong>Cluster 5 (Young Pre-Diabetic)</strong> offers the highest ROI at $4,200 saved per prevented conversion. With 2,890 members and 91% DPP-eligible, a digital-first DPP campaign targeting 40% enrollment could yield <strong>$2.1M in 3-year savings</strong> at a program cost of $340K.<br><br>Second-best: <strong>Cluster 1 (Rising Metabolic)</strong> with $1.2M annual savings potential through DPP + lifestyle coaching.',
+    drills: ['Compare C5 vs C1 ROI model', 'Design DPP outreach campaign', 'Show digital DPP completion data']
+  },
+  'rising-risk': {
+    text: '<strong>Rising-Risk Pool Expansion Analysis:</strong><br><br>The pool grew by <strong>312 members (+4.5%)</strong> this quarter. Key drivers:<br><br>1. <strong>New pre-diabetes diagnoses</strong> — 148 members (47% of growth)<br>2. <strong>BMI increases >30</strong> — 94 members among employer-sponsored under-45<br>3. <strong>A1c progression 5.7-6.4</strong> — 70 members crossing pre-diabetic threshold<br><br>Geographic concentration: 62% of new rising-risk members are in 8 counties with limited DPP access.',
+    drills: ['Map rising-risk by county', 'Show employer cohort analysis', 'Project next quarter growth']
+  },
+  'compare': {
+    text: '<strong>Cluster 1 vs Cluster 4 Comparison:</strong><br><br><table style="width:100%;font-size:12px;border-collapse:collapse;"><tr style="border-bottom:1px solid #eee;"><td></td><td><strong>C1: Rising Metabolic</strong></td><td><strong>C4: Multi-Chronic</strong></td></tr><tr style="border-bottom:1px solid #eee;"><td>Members</td><td>3,240</td><td>1,620</td></tr><tr style="border-bottom:1px solid #eee;"><td>PMPM</td><td>$342</td><td>$892</td></tr><tr style="border-bottom:1px solid #eee;"><td>ED Rate</td><td>18%</td><td>42%</td></tr><tr style="border-bottom:1px solid #eee;"><td>Top Gap</td><td>DPP (88%)</td><td>Med Recon (48%)</td></tr><tr><td>Approach</td><td>Prevention</td><td>Coordination</td></tr></table><br>C1 is <strong>prevention-focused</strong> (stop progression). C4 is <strong>management-focused</strong> (reduce acute events).',
+    drills: ['Deep dive Cluster 1', 'Deep dive Cluster 4', 'Model combined intervention']
+  },
+  'pre-diabetic': {
+    text: '<strong>Interventions for Pre-Diabetic Young Adults (C5):</strong><br><br>Evidence-based interventions ranked by effectiveness:<br><br>1. <strong>Virtual DPP</strong> — 58% completion rate, 5.7% weight loss avg, $420/member<br>2. <strong>Digital Health Coaching</strong> — 3.1x engagement vs in-person, $180/member/year<br>3. <strong>Wearable Integration</strong> — CGM + activity tracker combo shows 2.2x behavior change<br>4. <strong>Gamified Challenges</strong> — 44% higher retention when paired with social features<br><br>Combined approach projects <strong>34% diabetes prevention rate</strong> in this age group.',
+    drills: ['Model virtual DPP scale-up', 'Show wearable data outcomes', 'Design engagement campaign']
+  },
+  'glp1': {
+    text: '<strong>GLP-1 Cost-Effectiveness Analysis:</strong><br><br>Current GLP-1 utilization: <strong>2,180 members</strong> ($48 PMPM, +34% QoQ)<br><br><strong>Positive signals:</strong><br>- 23% fewer ED visits among GLP-1 users<br>- 12% weight reduction (avg) at 6 months<br>- 8mmHg systolic BP improvement<br><br><strong>Cost concern:</strong><br>- Annualized spend trending to $8.2M<br>- Net cost analysis: $6.1M spend - $3.8M offsets = <strong>$2.3M net cost</strong><br>- Break-even requires 18-month horizon<br><br>Recommendation: Continue therapy for C2 and C1 candidates with dual indication.',
+    drills: ['Project 18-month break-even', 'Identify optimal GLP-1 candidates', 'Compare GLP-1 vs lifestyle only']
+  }
+};
+
+function getInsightResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('cost-effective') || t.includes('target')) return insightResponses['cost-effective'];
+  if (t.includes('rising-risk') || t.includes('expanding') || t.includes('pool')) return insightResponses['rising-risk'];
+  if (t.includes('compare') || t.includes('vs') || t.includes('versus')) return insightResponses['compare'];
+  if (t.includes('pre-diabetic') || t.includes('young adult') || t.includes('intervention')) return insightResponses['pre-diabetic'];
+  if (t.includes('glp') || t.includes('cost-effectiveness') || t.includes('semaglutide')) return insightResponses['glp1'];
+  return insightResponses['cost-effective'];
+}
+
+function simChat(q) {
+  if (!q || !q.trim()) return;
+  const m = document.getElementById('chatMessages');
+  const w = m.querySelector('.welcome');
+  if (w) w.remove();
+  m.innerHTML += '<div style="text-align:right;margin-bottom:12px;"><div style="display:inline-block;background:var(--pastel-blue);border:1px solid rgba(91,124,247,0.15);border-radius:12px 12px 2px 12px;padding:10px 14px;font-size:13px;max-width:80%;">' + q + '</div></div>';
+  m.innerHTML += '<div style="display:flex;gap:10px;margin-bottom:12px;" id="typing"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:10px 14px;font-size:13px;color:var(--text-muted);"><em>Analyzing population data...</em></div></div>';
+  m.scrollTop = m.scrollHeight;
+  document.getElementById('chat-input').value = '';
+  const resp = getInsightResponse(q);
+  setTimeout(() => {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+    const drillHtml = resp.drills ? '<div style="margin-top:10px;">' + resp.drills.map(d =>
+      '<button class="ai-drill-btn" onclick="simChat(\'' + d + '\')">' + d + ' &rarr;</button>'
+    ).join(' ') + '</div>' : '';
+    m.innerHTML += '<div style="display:flex;gap:10px;margin-bottom:12px;"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:800;flex-shrink:0;">AI</div><div style="background:var(--bg);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:13px;max-width:85%;line-height:1.6;">' + resp.text + drillHtml + '</div></div>';
+    m.scrollTop = m.scrollHeight;
+  }, 1400);
+}
+
+// ===== CHART INITIALIZATION =====
+function initCharts() {
+  const H = window.HCharts;
+  if (!H) return;
+
+  // Sparklines for cluster cards (Step 1)
+  H.drawSparkline('spark1', [280,295,305,318,325,330,336,342], H.COLORS.orange);
+  H.drawSparkline('spark2', [365,378,388,395,402,408,412,410], H.COLORS.blue);
+  H.drawSparkline('spark3', [220,215,208,202,198,196,195,195], H.COLORS.green);
+  H.drawSparkline('spark4', [820,838,855,868,878,886,890,892], H.COLORS.red);
+  H.drawSparkline('spark5', [148,155,160,165,170,174,176,178], H.COLORS.purple);
+  H.drawSparkline('spark6', [142,138,135,132,130,128,126,125], H.COLORS.green);
+
+  // 4-Column Sankey
+  H.drawSankeyMulti('insightSankey', {
+    columns: [
+      {
+        title: 'Risk Factor',
+        nodes: [
+          { label: 'Uncontrolled HTN', value: 4200, color: H.COLORS.red },
+          { label: 'Pre-Diabetes',      value: 3800, color: H.COLORS.orange },
+          { label: 'Obesity BMI>35',     value: 2900, color: H.COLORS.pink },
+          { label: 'Dyslipidemia',       value: 2100, color: H.COLORS.purple },
+          { label: 'Sedentary',          value: 1800, color: H.COLORS.teal }
+        ]
+      },
+      {
+        title: 'Condition Stage',
+        nodes: [
+          { label: 'Early Stage',   value: 4500, color: H.COLORS.green },
+          { label: 'Moderate',       value: 3800, color: H.COLORS.blue },
+          { label: 'Advanced',       value: 3200, color: H.COLORS.orange },
+          { label: 'Multi-Chronic',  value: 2500, color: H.COLORS.red }
+        ]
+      },
+      {
+        title: 'Intervention',
+        nodes: [
+          { label: 'DPP Enrollment',   value: 3200, color: H.COLORS.green },
+          { label: 'Med Optimization',  value: 3600, color: H.COLORS.blue },
+          { label: 'Care Navigation',   value: 2800, color: H.COLORS.purple },
+          { label: 'CHW Program',       value: 2400, color: H.COLORS.teal },
+          { label: 'No Action',         value: 2000, color: H.COLORS.red }
+        ]
+      },
+      {
+        title: 'Outcome',
+        nodes: [
+          { label: 'Risk Reduced',          value: 5200, color: H.COLORS.green },
+          { label: 'Stabilized',             value: 4800, color: H.COLORS.blue },
+          { label: 'Escalated',              value: 2200, color: H.COLORS.red },
+          { label: 'Prevented Progression',  value: 1800, color: H.COLORS.teal }
+        ]
+      }
+    ],
+    flows: [
+      // Risk Factor -> Condition Stage
+      { from:[0,0], to:[1,0], value:1200 },
+      { from:[0,0], to:[1,1], value:1600 },
+      { from:[0,0], to:[1,2], value:900 },
+      { from:[0,0], to:[1,3], value:500 },
+      { from:[0,1], to:[1,0], value:1800 },
+      { from:[0,1], to:[1,1], value:1200 },
+      { from:[0,1], to:[1,2], value:500 },
+      { from:[0,1], to:[1,3], value:300 },
+      { from:[0,2], to:[1,0], value:800 },
+      { from:[0,2], to:[1,1], value:600 },
+      { from:[0,2], to:[1,2], value:900 },
+      { from:[0,2], to:[1,3], value:600 },
+      { from:[0,3], to:[1,0], value:500 },
+      { from:[0,3], to:[1,1], value:400 },
+      { from:[0,3], to:[1,2], value:600 },
+      { from:[0,3], to:[1,3], value:600 },
+      { from:[0,4], to:[1,0], value:200 },
+      { from:[0,4], to:[1,1], value:0 },
+      { from:[0,4], to:[1,2], value:300 },
+      { from:[0,4], to:[1,3], value:500 },
+      // Condition Stage -> Intervention
+      { from:[1,0], to:[2,0], value:2000 },
+      { from:[1,0], to:[2,1], value:800 },
+      { from:[1,0], to:[2,2], value:600 },
+      { from:[1,0], to:[2,3], value:500 },
+      { from:[1,0], to:[2,4], value:600 },
+      { from:[1,1], to:[2,0], value:800 },
+      { from:[1,1], to:[2,1], value:1400 },
+      { from:[1,1], to:[2,2], value:700 },
+      { from:[1,1], to:[2,3], value:500 },
+      { from:[1,1], to:[2,4], value:400 },
+      { from:[1,2], to:[2,0], value:300 },
+      { from:[1,2], to:[2,1], value:900 },
+      { from:[1,2], to:[2,2], value:900 },
+      { from:[1,2], to:[2,3], value:700 },
+      { from:[1,2], to:[2,4], value:400 },
+      { from:[1,3], to:[2,0], value:100 },
+      { from:[1,3], to:[2,1], value:500 },
+      { from:[1,3], to:[2,2], value:600 },
+      { from:[1,3], to:[2,3], value:700 },
+      { from:[1,3], to:[2,4], value:600 },
+      // Intervention -> Outcome
+      { from:[2,0], to:[3,0], value:1800 },
+      { from:[2,0], to:[3,1], value:800 },
+      { from:[2,0], to:[3,2], value:200 },
+      { from:[2,0], to:[3,3], value:400 },
+      { from:[2,1], to:[3,0], value:1400 },
+      { from:[2,1], to:[3,1], value:1400 },
+      { from:[2,1], to:[3,2], value:500 },
+      { from:[2,1], to:[3,3], value:300 },
+      { from:[2,2], to:[3,0], value:1000 },
+      { from:[2,2], to:[3,1], value:1000 },
+      { from:[2,2], to:[3,2], value:400 },
+      { from:[2,2], to:[3,3], value:400 },
+      { from:[2,3], to:[3,0], value:800 },
+      { from:[2,3], to:[3,1], value:900 },
+      { from:[2,3], to:[3,2], value:300 },
+      { from:[2,3], to:[3,3], value:400 },
+      { from:[2,4], to:[3,0], value:200 },
+      { from:[2,4], to:[3,1], value:700 },
+      { from:[2,4], to:[3,2], value:800 },
+      { from:[2,4], to:[3,3], value:300 }
+    ]
+  }, 'sankeyTooltip');
+
+  // Trend sparklines (Step 2)
+  H.drawSparkline('trendSpark1', [3200,3800,4500,5100,5800,6400,7200,8200], H.COLORS.red);
+  H.drawSparkline('trendSpark2', [5800,6050,6280,6420,6580,6720,6860,6971], H.COLORS.orange);
+  H.drawSparkline('trendSpark3', [4200,3980,3700,3520,3380,3250,3100,2940], H.COLORS.green);
+  H.drawSparkline('trendSpark4', [41,43,45,48,50,52,55,58], H.COLORS.green);
+
+  // Interactive Cohort Bars
+  H.drawInteractiveCohort('cohortBars', cohortBarData, function(rowIdx) {
+    showCohortDetail(rowIdx);
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCharts);
+} else {
+  setTimeout(initCharts, 100);
+}
+</script>
+</body>
+</html>
